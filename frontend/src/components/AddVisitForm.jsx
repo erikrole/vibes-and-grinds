@@ -465,7 +465,7 @@ export default function AddVisitForm({ onSubmit, initialData = null, visits = []
                       max="10"
                       inputMode="decimal"
                       autoComplete="off"
-                      placeholder="Rate"
+                      placeholder="–"
                       aria-invalid={Boolean(errors[key])}
                       aria-describedby={errors[key] ? `${fieldIds[key]}-error` : undefined}
                       enterKeyHint={key === 'coffee_rating' ? 'done' : 'next'}
