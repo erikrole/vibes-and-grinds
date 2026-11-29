@@ -230,18 +230,6 @@ export function computeBadges(visits) {
 }
 
 /**
- * Get badges grouped by category.
- */
-export function badgesByCategory(badges) {
-  const groups = {};
-  for (const b of badges) {
-    if (!groups[b.category]) groups[b.category] = [];
-    groups[b.category].push(b);
-  }
-  return groups;
-}
-
-/**
  * Detect newly earned badges by comparing old and new badge arrays.
  * Returns array of badges that increased in level.
  */

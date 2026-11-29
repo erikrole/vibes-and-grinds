@@ -107,36 +107,6 @@ function parseNetRankingsHtml(html = '') {
 // ── Shared helpers ──
 
 /**
- * Validate the required fields for a coffee visit.
- * Returns an error string if invalid, or null if valid.
- */
-function validateVisit({ date, coffee_shop_name, vibe_rating, coffee_rating }) {
-  if (!date || !String(date).trim()) return 'Date is required';
-  if (!coffee_shop_name || !String(coffee_shop_name).trim()) return 'Coffee shop name is required';
-
-  // Coerce before range-checking: a string like "abc" passes `< 0 || > 10`
-  // (both false) and would only fail later on the column's CHECK constraint.
-  for (const [label, value] of [['Vibe', vibe_rating], ['Coffee', coffee_rating]]) {
-    const num = Number(value);
-    if (value === undefined || value === null || value === '' || !Number.isFinite(num)) {
-      return `${label} rating is required`;
-    }
-    if (num < 0 || num > 10) return `${label} rating must be between 0 and 10`;
-  }
-
-  return null;
-}
-
-function normalizeOptionalText(value) {
-  return (value || '').trim() || null;
-}
-
-// Only 'home' (around Madison) and 'road' are valid; anything else falls back to 'road'.
-function normalizeVisitType(value) {
-  return value === 'home' ? 'home' : 'road';
-}
-
-/**
  * Fetch a URL with an AbortController timeout.
  * Returns the fetch Response. Caller is responsible for checking response.ok.
  */
