@@ -80,7 +80,7 @@ The tests cover place identity, cancellation, ambiguous results, geographic sear
 
 ## API and data
 
-Coffee visit CRUD is under `/api/visits`, with aggregate stats at `/api/stats`. Mapping config is `/api/maps-config`; Google fallback lookup uses `/api/places-autocomplete` and `/api/places-details`. Photos use `/api/upload`. Vest endpoints are under `/api/vest`.
+Coffee visit CRUD is under `/api/visits`, with aggregate stats at `/api/stats`. Mapping config is available at `/api/maps-config`. Both `/api/places-autocomplete` and `/api/places-details` require an owner or contributor session and share a limit of 30 requests per IP per minute. Search terms and place IDs must be 3–200 characters. Photos use `/api/upload`. Vest endpoints are under `/api/vest`.
 
 `NET_RANKINGS_URL` can override the backend feed. `VITE_NET_RANKINGS_URL` optionally uses a browser feed directly. Existing payload shapes include dedicated NET rankings, Big Ten `standings`, and a D1 `netRankings` map.
 

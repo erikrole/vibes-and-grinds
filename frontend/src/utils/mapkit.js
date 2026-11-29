@@ -28,6 +28,11 @@ export async function loadAppleMaps() {
 }
 
 async function readJson(response) {
+  if (response.status === 401) {
+    const error = new Error('Sign in to search for shops, or enter the location manually.');
+    error.status = response.status;
+    throw error;
+  }
   if (!response.ok) throw new Error('Place search is unavailable.');
   return response.json();
 }
@@ -53,7 +58,9 @@ export async function searchPlaces(query, { signal, city = '' } = {}) {
       provider: 'apple', result,
     }));
   }
-  const data = await readJson(await fetch(`/api/places-autocomplete?input=${encodeURIComponent(city ? `${query} ${city}` : query)}`, { signal }));
+  const input = city ? `${query} ${city}` : query;
+  if (input.length < 3 || input.length > 200) return [];
+  const data = await readJson(await fetch(`/api/places-autocomplete?input=${encodeURIComponent(input)}`, { signal }));
   return (data.suggestions || []).map((result) => ({ ...result, key: result.placeId, provider: 'google' }));
 }
 

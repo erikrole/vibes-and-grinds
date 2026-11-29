@@ -46,7 +46,7 @@ export default function PlacesAutocomplete({
     setActive(-1);
     setMessage('');
     setLoading(false);
-    if (!open || (value || '').trim().length < 2 || value === selectedValueRef.current) return;
+    if (!open || (value || '').trim().length < 3 || value === selectedValueRef.current) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       setLoading(true);
@@ -57,7 +57,7 @@ export default function PlacesAutocomplete({
         if (!matches.length) setMessage('No matching shops. Try adding the city, or enter the location manually.');
       } catch (error) {
         if (controller.signal.aborted || ticket !== requestRef.current) return;
-        setMessage('Search is unavailable. Choose a saved shop or enter the location manually.');
+        setMessage(error.status === 401 ? error.message : 'Search is unavailable. Choose a saved shop or enter the location manually.');
       } finally {
         if (ticket === requestRef.current) setLoading(false);
       }

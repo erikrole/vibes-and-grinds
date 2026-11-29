@@ -44,6 +44,7 @@ async function ensureTable(db) {
 
 export async function onRequestGet({ env, params }) {
   const eventId = params.eventId;
+  if (!/^[0-9]{1,12}$/.test(eventId)) return json({ error: 'Invalid event ID.' }, 400);
 
   try {
     await ensureTable(env.DB);

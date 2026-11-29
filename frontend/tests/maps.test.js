@@ -71,6 +71,19 @@ test('unconfigured Apple Maps preserves the existing Google search and details p
   assert.equal((await api.resolvePlace(matches[0])).place_id, 'google123');
 });
 
+test('Google search skips out-of-bounds inputs and prompts for expired sessions', async () => {
+  const calls = [];
+  const api = await client({ fetcher: async (url) => {
+    calls.push(url);
+    return new Response(null, { status: 401 });
+  } });
+  assert.deepEqual(await api.searchPlaces('ab'), []);
+  assert.deepEqual(await api.searchPlaces('a'.repeat(195), { city: 'Madison' }), []);
+  assert.equal(calls.length, 0);
+  await assert.rejects(api.searchPlaces('abc'), { status: 401, message: /Sign in/ });
+  assert.equal(calls.length, 1);
+});
+
 test('Apple autocomplete passes the exact selected result to search for details', async () => {
   const selected = { id: 'I123', displayLines: ['Coffee', 'Madison, WI'] };
   let received;

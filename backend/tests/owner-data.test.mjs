@@ -7,6 +7,9 @@ import { ownerSession, authorizeWrite, hash, isOwner, mutationRequiresOwner } fr
 import { resolveShop, sameLocation } from '../../shared/shops.mjs';
 import { visitRoute, ownerDataRoute } from '../../shared/visits.mjs';
 import { vestRoute } from '../../shared/vest.mjs';
+import { onRequestGet as autocomplete } from '../../functions/api/places-autocomplete.js';
+import { onRequestGet as details } from '../../functions/api/places-details.js';
+import { onRequestGet as gameStats } from '../../functions/api/vest/game-stats/[eventId].js';
 const require = createRequire(import.meta.url);
 const { open } = require('sqlite');
 const sqlite3 = require('sqlite3');
@@ -171,4 +174,77 @@ test('contributor key can only add visits and photos', async () => {
     const closed = await ownerSession(req('/api/owner/session', 'POST', { key: 'aj' }), await fixture());
     assert.equal(closed.status, 401);
   } finally { await env.db.close(); }
+});
+
+const placesRoutes = [
+  { handler: autocomplete, path: '/api/places-autocomplete?input=' },
+  { handler: details, path: '/api/places-details?placeId=' },
+];
+
+test('Places routes reject anonymous requests before contacting Google', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', () => Response.json({}));
+  for (const { handler, path } of placesRoutes) {
+    assert.equal((await handler({ request: req(path + 'abc'), env: {} })).status, 401);
+  }
+  assert.equal(upstream.mock.callCount(), 0);
+});
+
+for (const role of ['owner', 'contributor']) {
+  test(`Places accepts the ${role} session and enforces both input bounds`, async (t) => {
+    const env = await fixture();
+    t.after(() => env.db.close());
+    env.GOOGLE_MAPS_API_KEY = 'fixture-only';
+    if (role === 'contributor') {
+      env.CONTRIB_KEY_HASH = env.OWNER_KEY_HASH;
+      env.OWNER_KEY_HASH = await hash('other-owner-key');
+    }
+    const cookie = await login(env);
+    const upstream = t.mock.method(globalThis, 'fetch', () => Response.json({}));
+    for (const { handler, path } of placesRoutes) {
+      for (const [length, status] of [[2, 400], [3, 200], [200, 200], [201, 400]]) {
+        const request = req(path + 'a'.repeat(length), 'GET', undefined, cookie);
+        assert.equal((await handler({ request, env })).status, status, path + length);
+      }
+    }
+    assert.equal(upstream.mock.callCount(), 4);
+  });
+}
+
+test('Places shares a per-IP allowance across both routes', async (t) => {
+  const env = await fixture();
+  t.after(() => env.db.close());
+  env.GOOGLE_MAPS_API_KEY = 'fixture-only';
+  const cookie = await login(env);
+  const upstream = t.mock.method(globalThis, 'fetch', () => Response.json({}));
+  async function lookup(index, ip) {
+    const { handler, path } = placesRoutes[index % placesRoutes.length];
+    const request = req(path + 'abc' + index, 'GET', undefined, cookie);
+    request.headers.set('CF-Connecting-IP', ip);
+    return handler({ request, env });
+  }
+  for (let i = 0; i < 30; i++) assert.equal((await lookup(i, '192.0.2.1')).status, 200);
+  assert.equal((await lookup(30, '192.0.2.1')).status, 429);
+  assert.equal((await lookup(31, '192.0.2.2')).status, 200);
+  assert.equal(upstream.mock.callCount(), 31);
+});
+
+test('Places omits upstream error details', async (t) => {
+  const env = await fixture();
+  t.after(() => env.db.close());
+  env.GOOGLE_MAPS_API_KEY = 'fixture-only';
+  const cookie = await login(env);
+  t.mock.method(globalThis, 'fetch', () => Response.json({ error: { message: 'private upstream diagnostic' } }, { status: 403 }));
+  for (const { handler, path } of placesRoutes) {
+    const response = await handler({ request: req(path + 'abc', 'GET', undefined, cookie), env });
+    assert.equal(response.status, 502);
+    assert.doesNotMatch(await response.text(), /private upstream diagnostic/);
+  }
+});
+
+test('Vest game stats rejects malformed event IDs before external or database access', async (t) => {
+  const upstream = t.mock.method(globalThis, 'fetch', () => Response.json({}));
+  for (const eventId of ['', '123a', '1234567890123', '1&event=2']) {
+    assert.equal((await gameStats({ env: {}, params: { eventId } })).status, 400);
+  }
+  assert.equal(upstream.mock.callCount(), 0);
 });
