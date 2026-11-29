@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PhotoCropper from './PhotoCropper';
+import VisitPhoto from './VisitPhoto';
+import { createPhotoUpload } from '../utils/photoUpload';
 import { getRatingColor, getCompositeColor } from '../utils/colors';
 import { formatDate, getRelativeLabel } from '../utils/dates';
 import { DEFAULT_VISITOR_NAME, getRepeatVisits } from '../utils/repeats';
@@ -10,6 +12,7 @@ import useFocusTrap from '../hooks/useFocusTrap';
 import { formatEventContext, titleCaseOrder } from '../utils/display';
 import { getAppleMapsUrl } from '../utils/maps';
 import { visitStanding } from '../utils/visitStanding';
+import { fetchVisitWeather, formatWeatherSummary } from '../utils/weather';
 
 export default function VisitDetailModal({ visit, visits, onClose, onNavigate, onUpdate, onEdit, onDelete, onLogReturnVisit, onShopClick, suspended = false }) {
   const modalRef = useRef(null);
@@ -24,6 +27,17 @@ export default function VisitDetailModal({ visit, visits, onClose, onNavigate, o
   const [showShareCard, setShowShareCard] = useState(false);
   const [closing, setClosing] = useState(false);
   const [draggingPhoto, setDraggingPhoto] = useState(false);
+  const [weather, setWeather] = useState(null);
+
+  useEffect(() => {
+    setWeather(null);
+    const controller = new AbortController();
+    fetchVisitWeather(visit, { signal: controller.signal }).then((w) => {
+      if (!controller.signal.aborted) setWeather(w);
+    });
+    return () => controller.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visit.id, visit.date, visit.coffee_shop_lat, visit.coffee_shop_lng]);
 
   const standing = useMemo(() => visitStanding(visit, visits), [visit, visits]);
   const closeTimerRef = useRef(null);
@@ -72,8 +86,7 @@ export default function VisitDetailModal({ visit, visits, onClose, onNavigate, o
 
     setUploading(true);
     try {
-      const uploadFormData = new FormData();
-      uploadFormData.append('file', file);
+      const uploadFormData = await createPhotoUpload(file);
 
       const response = await fetch('/api/upload', {
         method: 'POST',
@@ -266,7 +279,7 @@ export default function VisitDetailModal({ visit, visits, onClose, onNavigate, o
 
           {visit.photo_url && (
             <div className="visit-photo-stage">
-              <img src={visit.photo_url} alt={visit.coffee_shop_name} className="visit-photo-image" />
+              <VisitPhoto src={visit.photo_url} alt={visit.coffee_shop_name} className="visit-photo-image" />
               {visit.notes && (
                 <>
                   <button type="button" className="photo-note-pill" aria-expanded={showNote} aria-controls="photo-note" onClick={() => setShowNote((open) => !open)}>
@@ -296,8 +309,10 @@ export default function VisitDetailModal({ visit, visits, onClose, onNavigate, o
                   </a>
                 ) : visit.coffee_shop_name}
               </h2>
-              {(visit.city || eventContext) && (
-                <p className="vdm-meta">{[visit.city, eventContext].filter(Boolean).join(' · ')}</p>
+              {(visit.city || eventContext || weather) && (
+                <p className="vdm-meta">
+                  {[visit.city, eventContext, weather && `${weather.icon} ${formatWeatherSummary(weather)}`].filter(Boolean).join(' · ')}
+                </p>
               )}
             </header>
 
@@ -344,7 +359,7 @@ export default function VisitDetailModal({ visit, visits, onClose, onNavigate, o
               <a className="text-action" href={mapUrl} target="_blank" rel="noopener noreferrer">Open in Maps</a>
               {visit.shop_id && <button type="button" className="text-action" onClick={() => onShopClick(visit)}>Shop history</button>}
               <CopyLink />
-              <button type="button" className="text-action" onClick={handleShare}>Share image</button>
+              <button type="button" className="text-action" onClick={handleShare}>Share to Instagram</button>
               {canPhoto && !visit.photo_url && <button type="button" className="text-action" onClick={handleAddPhoto} disabled={uploading}>Add photo</button>}
             </div>
 
