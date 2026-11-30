@@ -107,6 +107,7 @@ function VestGameForm({
     event.preventDefault();
     const opponent = formState.opponent.trim();
     if (!opponent) return;
+    if (!editingGame && !formState.outfit.trim()) { setError('Pick the outfit for this game.'); return; }
     if (!editingGame && !formState.espn_event_id && !formState.result) { setError('Choose a win or a loss.'); return; }
 
     setSaving(true); setError('');
@@ -208,7 +209,7 @@ function VestGameForm({
               }}
               className="text-base cursor-pointer"
             >
-              <option value="">Choose later</option>
+              <option value="">{editingGame ? 'No outfit' : 'Choose an outfit'}</option>
               {existingOutfits.map((o) => (
                 <option key={o} value={o}>{o}</option>
               ))}

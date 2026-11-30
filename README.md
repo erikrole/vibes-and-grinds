@@ -90,7 +90,7 @@ Fresh databases use [schema.sql](schema.sql). Existing production databases requ
 
 Owner sign-in uses a generated 256-bit access key, with only its SHA-256 digest in `OWNER_KEY_HASH`. Never use a human password as this key. Use the footer’s Owner sign-in to enter the private key; a secure, HttpOnly, same-origin session lasts 12 hours. Rotating the configured hash invalidates previous sessions. Missing configuration disables writes. Every Pages API mutation and local API mutation is protected, including photo upload, visit changes, Vest saves, and owner export/restore. `GET` / `HEAD` / `OPTIONS` stay public. `POST` and `DELETE /api/owner/session` are the sign-in and sign-out exceptions. There is no shared `WRITE_KEY`. Owner export includes visits, deleted visits, shops, aliases, and Vest recovery data, and excludes credentials and sessions. Store the access key securely and never commit it.
 
-Season reviews cover July through June and road visits only. Current seasons say “so far”; single visits do not imply a trend. Insights starts with one-visit samples and links to the records behind comparisons. Vest comparisons describe completed-game records without generated narratives or recommendations; simply browsing never saves game records.
+Season reviews cover July through June and road visits only. Current seasons say “so far”; single visits do not imply a trend. Insights starts with one-visit samples and links to the records behind comparisons. Vest comparisons describe completed-game records without generated narratives or recommendations; guest browsing never saves game records. A signed-in visit only fills ESPN finals for saved, linked games that have no result yet.
 
 Vest score loading derives the ESPN season end year from the latest saved game (2026 for 2025–26), includes regular/conference and NCAA tournament schedules, and uses Chicago calendar dates. Supplementary scores require an exact saved ESPN ID, date, and opponent match. Loading scores updates only the stats cache; owner games, revision, and recovery snapshots stay unchanged. Cached responses exclude unlinked events and other seasons.
 
@@ -108,11 +108,11 @@ An optional second key, with only its SHA-256 digest in `CONTRIB_KEY_HASH`, sign
 
 ### Adding Vest games
 
-Signed-in owners and contributors tap **Add a game**. A list of that season's ESPN finals opens (games already saved are left out), with a season menu for adding past seasons. Tapping a game fills in the opponent, date, location, rank and ESPN ID, so only the outfit is left to pick. Future games can't be added. Games ESPN doesn't list can be entered by hand with a past date and a win or loss.
+Signed-in owners and contributors tap **Add a game**. A list of that season's ESPN finals opens (games already saved are left out), with a season menu for adding past seasons. Tapping a game fills in the opponent, date, location, rank and ESPN ID, so only the outfit is left to pick. An outfit is required, because a contributor can't change a finished game later. Future games can't be added. Games ESPN doesn't list can be entered by hand with a past date and a win or loss.
 
 `POST /api/vest/games` takes one action per request:
 
-- `{ add }`: saves one played game, with an ID the server assigns. For a schedule game, the server ignores any result the client sends and takes the W/L and overtime from ESPN's final. If ESPN has no final, nothing is saved, and if ESPN is unreachable the request fails with 502.
+- `{ add }`: saves one played game and its outfit, with an ID the server assigns. For a schedule game, the server ignores any result the client sends and takes the W/L and overtime from ESPN's final. If ESPN has no final, nothing is saved, and if ESPN is unreachable the request fails with 502.
 - `{ log }`: sets the outfit on a saved game with no result yet. A result can only be set this way on a game with no ESPN link.
 - `{ sync }`: fills in ESPN finals for saved, ESPN-linked games that are still waiting on a result. A signed-in visit sends it automatically.
 

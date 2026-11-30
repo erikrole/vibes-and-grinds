@@ -17,7 +17,7 @@ Backfilled 96 variants for 32 originals, with unchanged original sizes and ETags
 - Comparisons include single visits, display sample counts, and open their source entries.
 - Factual July–June road-season reviews distinguish active and completed seasons, actual new shops, and single samples.
 - Server-enforced owner editing, private export, recoverable visits, and versioned/conflict-safe Vest saves.
-- Explicit Vest footer navigation. Browsing never saves games. Generated hype and outfit recommendations removed.
+- Explicit Vest footer navigation. Guest browsing never saves games; a signed-in visit only fills ESPN finals for saved games still waiting on a result. Generated hype and outfit recommendations removed.
 - Missing locations have an owner repair flow; pins represent shops rather than duplicate visits.
 - Fun extras: save celebration, awards, state passport, trip replay, season wrapped card, game-day stats.
 - Share to Instagram: Post and Story share cards with a ready-made caption copied for pasting.

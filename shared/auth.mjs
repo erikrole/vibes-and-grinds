@@ -56,8 +56,8 @@ async function hasSession(request, env, keyHash) {
 export const isOwner = (request, env) => hasSession(request, env, env.OWNER_KEY_HASH);
 
 // A contributor key (CONTRIB_KEY_HASH, optional) signs in a session that can only
-// add visits, photos, and Vest games, and log the outfit/result of an unplayed Vest game
-// (POST /api/vest/games). It cannot edit, delete, export, restore, or replace the game list.
+// add visits, photos, and played Vest games (POST /api/vest/games: add, outfit log on an
+// unfinished game, ESPN result sync). It cannot edit, delete, export, restore, or replace the game list.
 export const isContributor = (request, env) => hasSession(request, env, env.CONTRIB_KEY_HASH);
 
 export function contributorMayWrite(method, pathname) {

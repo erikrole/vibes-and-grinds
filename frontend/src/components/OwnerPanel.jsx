@@ -23,7 +23,7 @@ export default function OwnerPanel({ owner, contributor, onSignedIn, onSignedOut
     <h2 className="type-title">{owner ? 'Manage journal' : contributor ? 'Signed in' : 'Sign in'}</h2>
     {error && <p className="alert-error" role="alert">{error}</p>}
     {!owner && contributor ? <>
-      <p className="type-meta my-4">You can add visits, photos, and Vest games, and log results for games not played yet. Ask Erik to edit or delete anything already saved.</p>
+      <p className="type-meta my-4">You can add visits, photos, and played Vest games. Ask Erik to edit or delete anything already saved.</p>
       <button type="button" className="text-action" disabled={busy} onClick={() => run(async () => { await ownerRequest('session', 'DELETE'); onSignedOut(); })}>Sign out</button>
     </> : !owner ? <form onSubmit={(event) => { event.preventDefault(); run(async () => {
       const session = await ownerRequest('session', 'POST', { key }); setKey(''); onSignedIn(session);

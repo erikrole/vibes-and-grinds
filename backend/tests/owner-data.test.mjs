@@ -179,13 +179,14 @@ test('quick Vest writes take results from ESPN and only touch unplayed games', a
 
     assert.equal((await post({ add: { opponent: '  ', date: '2026-03-01' } })).status, 400);
     assert.equal((await post({})).status, 400);
-    assert.equal((await post({ add: { opponent: 'Ohio State', date: '2026-02-04', espn_event_id: '902' } })).status, 409);
+    assert.equal((await post({ add: { opponent: 'Ohio State', date: '2026-02-04', espn_event_id: '902', outfit: 'Red Vest' } })).status, 409);
     // Future and unfinished games cannot be added.
-    assert.equal((await post({ add: { opponent: 'Indiana', date: '2099-02-28', espn_event_id: '903' } })).status, 400);
-    assert.equal((await post({ add: { opponent: 'Exhibition', date: '2099-01-01', result: 'W' } })).status, 400);
-    assert.equal((await post({ add: { opponent: 'Exhibition', date: '2026-01-01', result: '' } })).status, 400);
+    assert.equal((await post({ add: { opponent: 'Indiana', date: '2099-02-28', espn_event_id: '903', outfit: 'Red Vest' } })).status, 400);
+    assert.equal((await post({ add: { opponent: 'Exhibition', date: '2099-01-01', result: 'W', outfit: 'Red Vest' } })).status, 400);
+    assert.equal((await post({ add: { opponent: 'Exhibition', date: '2026-01-01', result: '', outfit: 'Red Vest' } })).status, 400);
     // ESPN down: nothing is saved.
-    assert.equal((await post({ add: { opponent: 'Iowa', date: '2026-01-31', espn_event_id: '901' } }, async () => new Response('', { status: 503 }))).status, 502);
+    assert.equal((await post({ add: { opponent: 'Iowa', date: '2026-01-31', espn_event_id: '901' } })).status, 400, 'an outfit is required');
+    assert.equal((await post({ add: { opponent: 'Iowa', date: '2026-01-31', espn_event_id: '901', outfit: 'Gray Zip' } }, async () => new Response('', { status: 503 }))).status, 502);
 
     // The client's result is ignored; ESPN's final and overtime win.
     const added = await (await post({ add: { id: 77, opponent: ' Iowa ', date: '2026-01-31', location: 'vs', ranking: '12', espn_event_id: '901', result: 'L', outfit: 'Gray Zip' } })).json();

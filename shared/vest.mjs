@@ -79,7 +79,7 @@ async function espnFinals(seasons, fetcher) {
 
 /**
  * Narrow writes that both owner and contributor sessions may make:
- * - add: one finished game. A schedule game takes its result from ESPN; a game ESPN does not list needs a past date and a W/L.
+ * - add: one finished game with its outfit. A schedule game takes its result from ESPN; a game ESPN does not list needs a past date and a W/L.
  * - log: the outfit (and, for a game ESPN does not list, the result) of a game with no result yet.
  * - sync: fill results ESPN has posted for saved, linked games that have none.
  * Finished games, opponents, dates and deletions stay on the owner-only PUT.
@@ -97,6 +97,7 @@ async function vestQuickWrite(request, DB, revision, fetcher) {
   if (payload?.add) {
     const game = cleanNewGame(payload.add);
     if (!game) return json({ error: 'Add an opponent and check the game details.' }, 400);
+    if (!game.outfit) return json({ error: 'Pick the outfit for this game.' }, 400);
     if (previous.length >= 500) return json({ error: 'The game list is full.' }, 400);
     if (game.espn_event_id) {
       if (previous.some((row) => row.espn_event_id === game.espn_event_id)) return json({ error: 'That game is already saved.' }, 409);
