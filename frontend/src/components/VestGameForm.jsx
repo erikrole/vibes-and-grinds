@@ -16,7 +16,7 @@ const emptyForm = (today = '') => ({
 });
 
 /**
- * Add/edit sheet. A new game starts from ESPN's finals for the season: tap one and only the outfit is left.
+ * Log/edit sheet. AJ picks a game he worked from ESPN's finals for the season, then the vest he wore.
  * Results come from ESPN. Hand entry is for played games ESPN does not list.
  */
 function VestGameForm({
@@ -107,7 +107,7 @@ function VestGameForm({
     event.preventDefault();
     const opponent = formState.opponent.trim();
     if (!opponent) return;
-    if (!editingGame && !formState.outfit.trim()) { setError('Pick the outfit for this game.'); return; }
+    if (!editingGame && !formState.outfit.trim()) { setError('Pick the vest you wore.'); return; }
     if (!editingGame && !formState.espn_event_id && !formState.result) { setError('Choose a win or a loss.'); return; }
 
     setSaving(true); setError('');
@@ -136,7 +136,7 @@ function VestGameForm({
           className="w-full border border-dashed border-[color:var(--vt-rule-strong)] rounded py-3.5 px-5 hover:border-[color:var(--vt-red)] hover:bg-[color:var(--vt-red-soft)] transition-colors group"
         >
           <span className="vt-condensed text-sm tracking-[0.18em] uppercase text-[color:var(--vt-ink-mute)] group-hover:text-[color:var(--vt-red)]">
-            {enabled ? '+ Add a game' : 'Sign in to add a game'}
+            {enabled ? '+ Log a game you worked' : 'Sign in to log a game'}
           </span>
         </button>
       </section>
@@ -146,7 +146,7 @@ function VestGameForm({
   const linked = Boolean(formState.espn_event_id);
   const fromSchedule = linked && !editingGame;
   const resultLabel = formState.result === 'W' ? 'Win' : formState.result === 'L' ? 'Loss' : 'Waiting for the final';
-  const title = editingGame ? 'Edit game' : step === 'pick' ? 'Pick a game' : fromSchedule ? 'Add game' : 'Add game by hand';
+  const title = editingGame ? 'Edit game' : step === 'pick' ? 'Which game did you work?' : fromSchedule ? 'Log your vest' : 'Log a game by hand';
 
   return (
     <div className="dialog-shell vest-tracker" role="dialog" aria-modal="true" aria-labelledby="vest-game-form-title">
@@ -180,7 +180,7 @@ function VestGameForm({
           </p>
         )}
         <fieldset disabled={saving || !enabled} className="space-y-3">
-        <Field label="Outfit">
+        <Field label="Vest">
           {addingOutfit ? (
             <input
               autoFocus={fromSchedule}
@@ -209,11 +209,11 @@ function VestGameForm({
               }}
               className="text-base cursor-pointer"
             >
-              <option value="">{editingGame ? 'No outfit' : 'Choose an outfit'}</option>
+              <option value="">{editingGame ? 'None' : 'Which vest?'}</option>
               {existingOutfits.map((o) => (
                 <option key={o} value={o}>{o}</option>
               ))}
-              <option value="__add__">+ New outfit</option>
+              <option value="__add__">+ New vest</option>
             </select>
           )}
         </Field>
@@ -293,7 +293,7 @@ function VestGameForm({
 
         <div className="flex flex-wrap items-center gap-2 pt-2">
           <button type="submit" className="vt-btn-primary text-sm">
-            {saving ? 'Saving…' : editingGame ? 'Save changes' : 'Save game'}
+            {saving ? 'Saving…' : editingGame ? 'Save changes' : 'Log game'}
           </button>
           {editingGame && canDelete && onDelete && (
             <button
@@ -334,7 +334,7 @@ function SchedulePicker({ schedule = [], season, seasonOptions, onSeason, onPick
   return (
     <div className="p-5 sm:p-6 space-y-5">
       <div className="vgf-pick-head">
-        <p className="vgf-pick-lede">Tap a game you watched. ESPN fills in the opponent, date, and final, so you only pick the outfit.</p>
+        <p className="vgf-pick-lede">Pick the game you worked. ESPN fills in the opponent, date, and final; you add the vest.</p>
         {onSeason && seasonOptions.length > 1 && (
           <label className="vgf-field vgf-season">
             <span className="vt-label">Season</span>
@@ -363,7 +363,7 @@ function SchedulePicker({ schedule = [], season, seasonOptions, onSeason, onPick
 
       <div className="vgf-manual">
         <span>Not on the list?</span>
-        <button type="button" className="vt-btn-ghost text-sm" onClick={onManual}>Enter a played game by hand</button>
+        <button type="button" className="vt-btn-ghost text-sm" onClick={onManual}>Log it by hand</button>
       </div>
     </div>
   );

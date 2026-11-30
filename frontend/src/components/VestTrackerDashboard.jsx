@@ -332,10 +332,7 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
     () => seasonSortedGames.find((g) => !g.result || (g.result !== 'W' && g.result !== 'L')) || null,
     [seasonSortedGames]
   );
-  const upcomingSchedule = useMemo(() => {
-    const saved = new Set(seasonSortedGames.map((game) => `${game.date}|${normalizeTeamName(game.opponent)}`));
-    return scheduleEvents.filter((game) => !game.result && !saved.has(`${game.date}|${normalizeTeamName(game.opponent)}`));
-  }, [scheduleEvents, seasonSortedGames]);
+
 
   const pickerSchedule = useMemo(
     () => addableScheduleGames(scheduleEvents, games),
@@ -357,7 +354,8 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
   );
 
   const scoutingReport = useMemo(() => {
-    const upcoming = upcomingGame || upcomingSchedule[0] || null;
+    // Only a game AJ has saved counts; the ESPN schedule is just the source for logging.
+    const upcoming = upcomingGame;
     if (!upcoming) return null;
     const useNet = upcoming.source !== 'espn' || completedGames.length > 0;
     const rank = useNet ? findNetRankForOpponent(netLookup, upcoming.opponent) : null;
@@ -374,7 +372,7 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
       quadrant,
       allTimeRecord: vsOpponent.length ? { wins: vsWins, losses: vsOpponent.length - vsWins } : null,
     };
-  }, [upcomingGame, upcomingSchedule, netLookup, completedGames]);
+  }, [upcomingGame, netLookup, completedGames]);
 
   // Season storylines (single pass over completed games).
   const milestones = useMemo(() => {
@@ -608,16 +606,8 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
         ) : null}
       />
 
-      {completedGames.length === 0 && (
-        <CoffeeTieIn
-          coffee={coffeeBrief}
-          status={coffeeStatus}
-          hasGames={false}
-          outfitFiltered={Boolean(selectedOutfit)}
-        />
-      )}
 
-      <NetDegradedBanner netStatus={netStatus} seasonTitle={seasonTitle(seasonEndYearNow)} />
+      {completedGames.length > 0 && <NetDegradedBanner netStatus={netStatus} seasonTitle={seasonTitle(seasonEndYearNow)} />}
 
       {canAdd && syncReady && upcomingGame && (
         showPostGame ? (
@@ -633,11 +623,6 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
           />
         )
       )}
-
-      <VestTimeline
-        games={upcomingSchedule}
-        mode="upcoming"
-      />
 
       <VestTimeline
         games={visibleTimelineGames}
@@ -707,7 +692,7 @@ function VestPageHero({ preseason, endYear, priorLabel, vestSeason, seasonOption
           </h2>
           {preseason && (
             <p className="vp-lede">
-              No games logged yet.{priorLabel ? ` ${priorLabel} is in the season menu.` : ''}
+              No games logged yet. Worked a game? Log the vest you wore and the stats build from there.{priorLabel ? ` ${priorLabel} is in the season menu.` : ''}
             </p>
           )}
         </div>

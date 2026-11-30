@@ -97,7 +97,7 @@ async function vestQuickWrite(request, DB, revision, fetcher) {
   if (payload?.add) {
     const game = cleanNewGame(payload.add);
     if (!game) return json({ error: 'Add an opponent and check the game details.' }, 400);
-    if (!game.outfit) return json({ error: 'Pick the outfit for this game.' }, 400);
+    if (!game.outfit) return json({ error: 'Pick the vest you wore.' }, 400);
     if (previous.length >= 500) return json({ error: 'The game list is full.' }, 400);
     if (game.espn_event_id) {
       if (previous.some((row) => row.espn_event_id === game.espn_event_id)) return json({ error: 'That game is already saved.' }, 409);

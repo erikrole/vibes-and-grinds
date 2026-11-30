@@ -1,5 +1,9 @@
 # Change notes
 
+## 2026-11-30 — Vest page refocused on vests worn
+
+The Vest page is AJ's log of which vest he wore at each Badgers game he worked, plus the stats built from it. The ESPN schedule list, the schedule-driven "Next tip" card, and the empty coffee and NET notes are gone from the dashboard. The ESPN schedule is now only the source to log from. The main action reads "Log a game you worked", the sheet asks "Which game did you work?" and then which vest, and logged games are listed as "Games worked".
+
 ## 2026-11-30 — Adding Vest games from ESPN finals
 
 Contributors could not add Vest games at all: the add button was hidden for anyone without the owner key, with no explanation. Both keys can now add games. **Add a game** lists the season's ESPN finals that aren't saved yet; tap one and pick the outfit. A season menu lets you add past seasons. Results always come from ESPN: the server looks up the final when a game is added, and fills in finals for saved games that are still waiting on one. Future games can't be added, and manual W/L taps only appear on games ESPN doesn't list. Hand entry is still available for played games ESPN misses. Signed-out visitors now see "Sign in to add a game" instead of nothing. Also fixed the sheet header collapsing on small screens and two low-contrast labels in dark mode.

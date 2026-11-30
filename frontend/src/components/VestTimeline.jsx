@@ -16,7 +16,7 @@ function VestTimeline({ games, onEditGame, onLogResult, mode = 'recent' }) {
     <section className="vp-section" aria-labelledby={headingId}>
       <div className="vp-section-head">
         <div>
-          <h2 id={headingId}>{upcoming ? 'Upcoming' : 'Recent games'}</h2>
+          <h2 id={headingId}>{upcoming ? 'Upcoming' : 'Games worked'}</h2>
           <p className="vp-section-note">
             {upcoming ? 'From the ESPN schedule. Add a game after it is played.' : 'Newest first.'}
           </p>

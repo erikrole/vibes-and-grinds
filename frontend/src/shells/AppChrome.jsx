@@ -60,7 +60,7 @@ export default function AppChrome({
         {showFooter && (
           <footer className="vp-foot">
             <div className="vp-wrap">
-              <p>Wisconsin outfit log.</p>
+              <p>The vests AJ wears working Badgers games, and how they do.</p>
               <div className="vp-foot-links">
                 <a href={productSwitchHref(APP_MODES.VIBES)}>{MODE_LABELS[APP_MODES.VIBES].outcome} ↗</a>
                 <button type="button" onClick={onOwner}>{owner ? 'Manage journal' : contributor ? 'Signed in' : 'Sign in'}</button>
