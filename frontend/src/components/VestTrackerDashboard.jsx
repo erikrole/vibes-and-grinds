@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { vestGames as seedGames } from '../utils/vestTrackerData';
 import { fetchVestGames, syncVestGames, quickVestWrite, fetchVisits, fetchVestSchedule, fetchVestScores } from '../utils/api';
-import { addableScheduleGames, backfillSeasonChoices } from '../utils/vestSchedulePicker';
+import { addableScheduleGames, backfillSeasonChoices, buildSeasonRows } from '../utils/vestSchedulePicker';
+import VestSeasonLog from './VestSeasonLog';
 import {
   buildNetLookup,
   buildOutfitStats,
@@ -32,7 +33,6 @@ import {
 import NetRankingsPage from './NetRankingsPage';
 import VestScoreboard from './VestScoreboard';
 import VestNextGame from './VestNextGame';
-import VestTimeline from './VestTimeline';
 import VestLeaderboard from './VestLeaderboard';
 import VestInsights, { CoffeeTieIn } from './VestInsights';
 import VestExtras from './VestExtras';
@@ -82,6 +82,8 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
   const [saveError, setSaveError] = useState('');
   const [vestSeason, setVestSeason] = useState(() => vestSeasonFromSearch(window.location.search));
   const [scheduleEvents, setScheduleEvents] = useState([]);
+  const [scheduleLoading, setScheduleLoading] = useState(true);
+  const [manualRequest, setManualRequest] = useState(0);
   const [scoreGames, setScoreGames] = useState([]);
   const [coffeeVisits, setCoffeeVisits] = useState([]);
   const [coffeeStatus, setCoffeeStatus] = useState('loading');
@@ -172,9 +174,11 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
   useEffect(() => {
     let cancelled = false;
     setScheduleEvents([]);
+    setScheduleLoading(true);
     fetchVestSchedule(vestSeason)
       .then((payload) => { if (!cancelled) setScheduleEvents(Array.isArray(payload.events) ? payload.events : []); })
-      .catch(() => { if (!cancelled) setScheduleEvents([]); });
+      .catch(() => { if (!cancelled) setScheduleEvents([]); })
+      .finally(() => { if (!cancelled) setScheduleLoading(false); });
     return () => { cancelled = true; };
   }, [vestSeason]);
 
@@ -229,20 +233,6 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
     return values.length ? Math.max(...values) : 0;
   }, [outfitBriefs]);
 
-  // Annotate timeline games with quadrant (needs NET) and sort newest-first.
-  const visibleTimelineGames = useMemo(() => {
-    const filtered = selectedOutfit
-      ? seasonSortedGames.filter((g) => g.outfit === selectedOutfit)
-      : seasonSortedGames;
-    return filtered.map((game) => ({
-      ...game,
-      quadrant:
-        netStatus === 'loaded' && (game.result === 'W' || game.result === 'L')
-          ? getQuadrant(game.location, findNetRankForOpponent(netLookup, game.opponent))
-          : null,
-      coffeeShops: [...new Set((coffeeBrief?.byDate?.[game.date] || []).map((stop) => stop.shop))],
-    }));
-  }, [seasonSortedGames, selectedOutfit, netLookup, netStatus, coffeeBrief]);
 
   // Filtered scoreboard summary.
   const summary = useMemo(() => {
@@ -338,6 +328,7 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
     () => addableScheduleGames(scheduleEvents, games),
     [scheduleEvents, games]
   );
+  const seasonRows = useMemo(() => buildSeasonRows(scheduleEvents, seasonSortedGames), [scheduleEvents, seasonSortedGames]);
   const pickerSeasons = useMemo(
     () => backfillSeasonChoices(seasonOptions, currentSeasonEndYear()),
     [seasonOptions]
@@ -586,7 +577,21 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
         onDelete={handleDelete}
         onCancel={() => setEditingGame(null)}
         onSignIn={onSignIn}
+        hideTrigger
+        manualRequest={manualRequest}
       />}
+
+      <VestSeasonLog
+        rows={seasonRows}
+        games={games}
+        canLog={canAdd && syncReady}
+        onLog={(payload) => quickWrite({ add: payload }, `${payload.outfit} logged.`)}
+        onView={setViewingGame}
+        onSignIn={onSignIn}
+        onManual={() => setManualRequest((count) => count + 1)}
+        seasonTitle={seasonTitle(vestSeason)}
+        loading={scheduleLoading}
+      />
 
       {scoutingReport && <VestNextGame scoutingReport={scoutingReport} mostWorn={completedGames.length ? mostWorn : null} />}
 
@@ -624,11 +629,6 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
         )
       )}
 
-      <VestTimeline
-        games={visibleTimelineGames}
-        onEditGame={setViewingGame}
-        onLogResult={canAdd && syncReady ? handleLogResult : undefined}
-      />
 
       {outfitBriefs.length > 0 && <VestLeaderboard
         briefs={selectedOutfit ? outfitBriefs.filter((brief) => brief.outfit === selectedOutfit) : outfitBriefs}
@@ -692,7 +692,7 @@ function VestPageHero({ preseason, endYear, priorLabel, vestSeason, seasonOption
           </h2>
           {preseason && (
             <p className="vp-lede">
-              No games logged yet. Worked a game? Log the vest you wore and the stats build from there.{priorLabel ? ` ${priorLabel} is in the season menu.` : ''}
+              No vests logged yet. Log the vest for each game below and the stats build from there.{priorLabel ? ` ${priorLabel} is in the season menu.` : ''}
             </p>
           )}
         </div>

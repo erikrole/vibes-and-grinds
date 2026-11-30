@@ -2873,3 +2873,60 @@ button.insight-highlight:hover { background: var(--surface-muted); }
 .photo-note { position: absolute; inset: auto .75rem 3.5rem .75rem; z-index: 2; max-height: 55%; overflow: auto; padding: .875rem 1rem; border: 1px solid rgb(255 255 255 / .2); border-radius: var(--radius-md); background: rgb(20 17 14 / .72); color: var(--on-solid); font-family: var(--font-display); font-size: var(--text-md); line-height: 1.45; white-space: pre-wrap; -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); animation: note-in 220ms var(--ease-out) both; }
 @keyframes note-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .photo-note { animation: none; } }
+
+/* Season log: every game AJ worked, its result, and the vest he wore. */
+.vsl-row { align-items: center; }
+.vsl-row.is-open { background: color-mix(in srgb, var(--vt-red) 5%, transparent); }
+.vsl-cell { display: flex; align-items: center; justify-content: flex-end; padding: 0 .9rem; min-width: 8.5rem; }
+.vsl-vest { display: inline-flex; align-items: center; gap: .5rem; color: var(--vt-ink); font-weight: 650; font-size: var(--text-md); text-align: right; }
+.vsl-dot { width: .8rem; height: .8rem; border-radius: 50%; background: var(--swatch); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vt-ink) 25%, transparent); flex: none; }
+.vsl-missing { color: var(--vt-ink-mute); font-size: var(--text-sm); }
+.vsl-signin { text-decoration: underline; text-underline-offset: 3px; }
+.vsl-log { min-height: 2.5rem; padding: 0 1.1rem; border-radius: var(--radius-pill); background: var(--vt-red); color: var(--on-solid, #fff); font-family: 'Barlow Condensed', Barlow, sans-serif; font-size: var(--text-md); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; transition: transform var(--dur-fast) ease, filter var(--dur-fast) ease; }
+.vsl-log:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.vsl-log:active { transform: translateY(1px) scale(.98); }
+.vsl-score { color: var(--vt-ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.vsl-manual { margin: .75rem 0 0; color: var(--vt-ink-mute); font-size: var(--text-sm); }
+@media (max-width: 520px) { .vsl-cell { min-width: 0; padding: 0 .6rem; } .vsl-vest { font-size: var(--text-sm); } .vsl-log { padding: 0 .85rem; } }
+
+/* Vest picker */
+.vpk-game { padding: 1.1rem 1.25rem .5rem; }
+@media (min-width: 640px) { .vpk-game { padding: 1.4rem 1.5rem .5rem; } }
+.vpk-result { display: inline-block; padding: .15rem .55rem; border-radius: 4px; color: var(--on-solid, #fff); font-family: 'Barlow Condensed', Barlow, sans-serif; font-weight: 700; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.vpk-result.is-w { background: var(--vp-win-bg); }
+.vpk-result.is-l { background: var(--vp-loss-bg); }
+.vpk-title { margin: .5rem 0 .1rem; font-size: clamp(1.5rem, 4.5vw, 2.1rem); color: var(--vt-ink); line-height: 1.05; }
+.vpk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .6rem; padding: 1rem 1.25rem 1.5rem; }
+@media (min-width: 640px) { .vpk-grid { padding: 1rem 1.5rem 1.75rem; } }
+.vpk-tile { position: relative; display: grid; gap: .3rem; align-content: start; min-height: 9rem; padding: 1rem; border: 1px solid var(--vt-rule-strong); border-radius: var(--radius-md); background: var(--vt-card); text-align: left; color: var(--vt-ink); transition: transform 160ms var(--ease-out), border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease; }
+.vpk-tile:not(:disabled):hover, .vpk-tile:focus-visible { transform: translateY(-2px); border-color: var(--vt-red); box-shadow: 0 6px 18px -10px color-mix(in srgb, var(--vt-red) 70%, transparent); }
+.vpk-tile:not(:disabled):active { transform: scale(.97); }
+.vpk-tile:disabled { opacity: .55; }
+.vpk-tile[aria-busy="true"] { opacity: 1; border-color: var(--vt-red); }
+.vpk-swatch { width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--swatch); box-shadow: inset 0 -6px 0 rgb(0 0 0 / .18), inset 0 0 0 1px color-mix(in srgb, var(--vt-ink) 20%, transparent); margin-bottom: .35rem; }
+.vpk-name { font-family: 'Barlow Condensed', Barlow, sans-serif; font-size: 1.15rem; font-weight: 700; letter-spacing: .02em; line-height: 1.1; }
+.vpk-record { color: var(--vt-ink-mute); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.vpk-record em { font-style: normal; color: var(--vt-ink); font-weight: 650; }
+.vpk-bar { display: block; height: 4px; margin-top: .25rem; border-radius: 2px; background: var(--vt-rule); overflow: hidden; }
+.vpk-bar span { display: block; height: 100%; background: var(--vp-win-bg); }
+.vpk-badge { position: absolute; top: .7rem; right: .7rem; padding: .1rem .45rem; border-radius: var(--radius-pill); background: var(--vt-red-soft); color: var(--vt-red); font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.vpk-saving { color: var(--vt-red); font-size: var(--text-sm); font-weight: 650; }
+.vpk-new { border-style: dashed; background: transparent; }
+.vpk-plus { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; margin-bottom: .35rem; border: 1px dashed var(--vt-rule-strong); border-radius: 50%; color: var(--vt-red); font-size: 1.5rem; }
+.vpk-new-form input { width: 100%; }
+.vpk-stamp-wrap { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--vt-card) 82%, transparent); backdrop-filter: blur(2px); z-index: 20; }
+.vpk-stamp { display: grid; gap: .1rem; justify-items: center; padding: .9rem 1.6rem; border: 4px solid currentColor; border-radius: 8px; color: var(--vt-red); font-family: Anton, Impact, sans-serif; text-transform: uppercase; letter-spacing: .08em; transform: rotate(-6deg); animation: vpk-stamp 420ms var(--ease-spring) both; }
+.vpk-stamp.is-w { color: var(--vp-win-bg); }
+.vpk-stamp strong { font-size: clamp(1.6rem, 6vw, 2.4rem); line-height: 1; color: var(--vt-ink); }
+.vpk-stamp span { font-size: var(--text-sm); }
+@keyframes vpk-stamp { from { opacity: 0; transform: rotate(-6deg) scale(1.6); } to { opacity: 1; transform: rotate(-6deg) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .vpk-tile, .vsl-log { transition: none; }
+  .vpk-tile:not(:disabled):hover, .vsl-log:hover { transform: none; }
+  .vpk-stamp { animation: none; }
+}
+@media (max-width: 520px) {
+  .vpk-tile { min-height: 7.5rem; padding: .8rem; }
+  .vpk-swatch, .vpk-plus { width: 2.1rem; height: 2.1rem; }
+  .vpk-badge { position: static; justify-self: start; order: -1; }
+}

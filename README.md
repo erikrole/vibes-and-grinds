@@ -106,9 +106,9 @@ See [ROADMAP.md](ROADMAP.md) for remaining work and dated verification, and [CHA
 
 An optional second key, with only its SHA-256 digest in `CONTRIB_KEY_HASH`, signs in a session that can add visits and photos (`POST /api/visits`, `POST /api/upload`) and add Vest games (`POST /api/vest/games`), and nothing else. It can't edit or delete visits, export or restore, edit finished Vest games, or replace the game list (`PUT /api/vest/games` stays owner-only). It uses the same footer Sign in and the same throttling. It can be short and easy to type, so treat it as low-security: anyone who has it can add visits and games. Make the digest with `printf '%s' 'the-key' | shasum -a 256`. Unset `CONTRIB_KEY_HASH` to turn it off; rotating it signs contributors out.
 
-### Adding Vest games
+### Logging vests
 
-Signed-in owners and contributors tap **Add a game**. A list of that season's ESPN finals opens (games already saved are left out), with a season menu for adding past seasons. Tapping a game fills in the opponent, date, location, rank and ESPN ID, so only the outfit is left to pick. An outfit is required, because a contributor can't change a finished game later. Future games can't be added. Games ESPN doesn't list can be entered by hand with a past date and a win or loss.
+AJ works every game. The Vest dashboard lists every game of the selected season, newest first, combining ESPN finals with saved games, and shows each result and final score. A game without a saved vest shows **Log vest**, which opens a picker of vest tiles with their all-time records. One tap saves the game and the vest. Future games aren't listed. **Log it by hand** covers played games ESPN doesn't list, with a past date and a win or loss. A vest is required, because a contributor can't change a finished game later.
 
 `POST /api/vest/games` takes one action per request:
 

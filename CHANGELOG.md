@@ -1,5 +1,9 @@
 # Change notes
 
+## 2026-11-30 — Season log and vest picker
+
+AJ works every game, so the dashboard now lists every game of the season, newest first, with ESPN's result and final score. Each game shows the vest AJ wore, or a **Log vest** button if it isn't logged yet. The header counts how many games still need a vest. **Log vest** opens a picker with a tile for each vest, showing a color swatch, all-time record, win bar, current streak, and a "Best record" or "Most worn" badge. Tapping a tile logs it, and a short stamp animation confirms the vest and result (shortened with reduced motion). New vests can be added from the picker, and games ESPN doesn't list can still be logged by hand. The old add-a-game sheet and the recent-games timeline are replaced.
+
 ## 2026-11-30 — Vest page refocused on vests worn
 
 The Vest page is AJ's log of which vest he wore at each Badgers game he worked, plus the stats built from it. The ESPN schedule list, the schedule-driven "Next tip" card, and the empty coffee and NET notes are gone from the dashboard. The ESPN schedule is now only the source to log from. The main action reads "Log a game you worked", the sheet asks "Which game did you work?" and then which vest, and logged games are listed as "Games worked".

@@ -33,6 +33,8 @@ function VestGameForm({
   onDelete,
   onCancel,
   onSignIn,
+  hideTrigger = false,
+  manualRequest = 0,
 }) {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState('pick');
@@ -61,6 +63,17 @@ function VestGameForm({
       });
     }
   }, [editingGame]);
+
+  // The season log opens hand entry directly for games ESPN does not list.
+  useEffect(() => {
+    if (!manualRequest) return;
+    setFormState(emptyForm(today));
+    setAddingOutfit(existingOutfits.length === 0);
+    setError('');
+    setStep('details');
+    setOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [manualRequest]);
 
   const reset = () => {
     setFormState(emptyForm(today));
@@ -128,6 +141,7 @@ function VestGameForm({
   };
 
   if (!open && !editingGame) {
+    if (hideTrigger) return null;
     return (
       <section className="mb-6">
         <button

@@ -57,6 +57,7 @@ export function toScheduleGame(event) {
     location: competition.neutralSite ? 'N' : wisconsin.homeAway === 'home' ? 'vs' : '@',
     result,
     overtime: Boolean(result) && Number.isFinite(period) && period > 2,
+    score: result ? { wisconsin: wisconsinScore, opponent: opponentScore } : null,
     ranking: Number.isInteger(rank) && rank >= 1 && rank <= 25 ? rank : null,
     source: 'espn',
   };
