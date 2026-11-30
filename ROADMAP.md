@@ -6,6 +6,10 @@
 
 - Immutable CDN photo variants, responsive card thumbnails, and optional browser-generated WebP uploads with original-image fallback and preserved recropping sources.
 
+## November 30, 2026 — Vest games from ESPN finals
+
+Shipped from `a8b0c1fdceac73da1cc1b0f7dea8a50f951e1f49` to https://ab098200.vibes-and-grinds.pages.dev and https://coffee.erikrole.com (git-built Pages production on `main`). Hosted CI run `46533793144` passed. Checks: 77 frontend tests, 38 backend tests, the build, and the required syntax checks. Live checks with no writes: 35 games at revision 1, the same as before the release. Guest `POST` and `PUT` to `/api/vest/games` return 401. The new schedule fields and add-sheet UI are being served. Local browser review covered contributor schedule and hand-entry adds, owner add/edit/delete in the same tab, iPhone SE width, and dark mode. Contributor adds have not been run live, because that needs AJ's key and would create a production game.
+
 ## November 1, 2026 — Cloudflare photo optimization
 
 Backfilled 96 variants for 32 originals, with unchanged original sizes and ETags. The 160-pixel set is 177,022 bytes against 105,909,400 bytes of originals. CDN probes returned WebP, a one-year immutable cache policy, and MISS then HIT. Browser checks cover original-byte preservation, 160/320 square and 1600-bounded encoding, missing-variant fallback, and a narrow dark detail view. Frontend 73 tests, backend 31 tests, build and required syntax checks pass. The photo feature shipped from `073936d73fba44690ed014e65c2d121733bb2b73` to https://c0a052ec.vibes-and-grinds.pages.dev and https://coffee.erikrole.com; hosted CI run `41370659427` passed. Production branch is `main` and production browser checks confirmed CDN variants.
