@@ -44,9 +44,10 @@ export function toScheduleGame(event) {
   const wisconsinScore = Number(wisconsin.score?.value ?? wisconsin.score);
   const opponentScore = Number(opponent.score?.value ?? opponent.score);
   let result = '';
-  if (completed && Number.isFinite(wisconsinScore) && Number.isFinite(opponentScore)) {
+  if (completed && Number.isFinite(wisconsinScore) && Number.isFinite(opponentScore) && wisconsinScore !== opponentScore) {
     result = wisconsinScore > opponentScore ? 'W' : 'L';
   }
+  const period = Number(competition.status?.period);
   const rank = Number(opponent.curatedRank?.current);
   return {
     id: `espn-${event.id}`,
@@ -55,6 +56,7 @@ export function toScheduleGame(event) {
     opponent: name,
     location: competition.neutralSite ? 'N' : wisconsin.homeAway === 'home' ? 'vs' : '@',
     result,
+    overtime: Boolean(result) && Number.isFinite(period) && period > 2,
     ranking: Number.isInteger(rank) && rank >= 1 && rank <= 25 ? rank : null,
     source: 'espn',
   };
@@ -94,6 +96,11 @@ async function loadEvents(season, fetcher) {
     }
   }));
   return batches.flat();
+}
+
+/** Wisconsin games for one season (end year), straight from ESPN. Throws when ESPN is unavailable. */
+export async function fetchScheduleGames(season, fetcher = fetch) {
+  return toScheduleGames(await loadEvents(String(season), fetcher));
 }
 
 export async function vestScheduleRoute(request, fetcher = fetch) {

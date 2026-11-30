@@ -2,6 +2,8 @@
 
 ## Implemented in the whole-site update
 
+- Vest games are added from ESPN finals by owner or contributor sessions through the narrow `POST /api/vest/games`, which handles adds, outfit logs and ESPN result sync. Finished-game edits and deletions stay owner-only.
+
 - Immutable CDN photo variants, responsive card thumbnails, and optional browser-generated WebP uploads with original-image fallback and preserved recropping sources.
 
 ## November 1, 2026 — Cloudflare photo optimization

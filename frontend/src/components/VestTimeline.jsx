@@ -18,7 +18,7 @@ function VestTimeline({ games, onEditGame, onLogResult, mode = 'recent' }) {
         <div>
           <h2 id={headingId}>{upcoming ? 'Upcoming' : 'Recent games'}</h2>
           <p className="vp-section-note">
-            {upcoming ? 'From the schedule. Nothing here is saved until a game is logged.' : 'Newest first.'}
+            {upcoming ? 'From the ESPN schedule. Add a game after it is played.' : 'Newest first.'}
           </p>
         </div>
         {games.length > 8 && (
@@ -73,7 +73,7 @@ function GameCard({ game, onEdit, onLogResult }) {
       ) : (
         <div className="vp-ticket-hit">{body}</div>
       )}
-      {pending && onLogResult && (
+      {pending && onLogResult && !game.espn_event_id && (
         <div className="vp-log">
           <button type="button" onClick={() => onLogResult(game.id, 'W', false)} aria-label={`Log win against ${game.opponent}`}>W</button>
           <button type="button" onClick={() => onLogResult(game.id, 'L', false)} aria-label={`Log loss against ${game.opponent}`}>L</button>

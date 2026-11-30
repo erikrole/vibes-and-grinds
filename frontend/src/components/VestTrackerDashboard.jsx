@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { vestGames as seedGames } from '../utils/vestTrackerData';
-import { fetchVestGames, syncVestGames, fetchVisits, fetchVestSchedule, fetchVestScores } from '../utils/api';
+import { fetchVestGames, syncVestGames, quickVestWrite, fetchVisits, fetchVestSchedule, fetchVestScores } from '../utils/api';
+import { addableScheduleGames, backfillSeasonChoices } from '../utils/vestSchedulePicker';
 import {
   buildNetLookup,
   buildOutfitStats,
@@ -62,7 +63,7 @@ const loadGames = () => {
   return { games: seedGames, corrupted: false };
 };
 
-export default function VestTrackerDashboard({ showToast, canEdit = false }) {
+export default function VestTrackerDashboard({ showToast, canEdit = false, canAdd = canEdit, onSignIn }) {
   const corruptedRef = useRef(false);
   const revisionRef = useRef(null);
   const [games, setGames] = useState(() => {
@@ -336,13 +337,23 @@ export default function VestTrackerDashboard({ showToast, canEdit = false }) {
     return scheduleEvents.filter((game) => !game.result && !saved.has(`${game.date}|${normalizeTeamName(game.opponent)}`));
   }, [scheduleEvents, seasonSortedGames]);
 
+  const pickerSchedule = useMemo(
+    () => addableScheduleGames(scheduleEvents, games),
+    [scheduleEvents, games]
+  );
+  const pickerSeasons = useMemo(
+    () => backfillSeasonChoices(seasonOptions, currentSeasonEndYear()),
+    [seasonOptions]
+  );
+
   // Once the game day arrives (date <= today) and an outfit is locked,
   // switch from the lock-in card to the post-game result card.
   // Recompute each render (cheap) rather than memoizing forever, so the
   // post-game switch reflects the correct day if the tab is left open past midnight.
   const todayStr = getTodayDateString();
+  // ESPN-linked games get their result from the final, so only unlinked games ask "How'd it go?".
   const showPostGame = Boolean(
-    upcomingGame?.outfit && upcomingGame?.date && upcomingGame.date <= todayStr
+    upcomingGame?.outfit && upcomingGame?.date && upcomingGame.date <= todayStr && !upcomingGame.espn_event_id
   );
 
   const scoutingReport = useMemo(() => {
@@ -466,14 +477,48 @@ export default function VestTrackerDashboard({ showToast, canEdit = false }) {
       showToast?.('Game records saved.');
     } catch (error) { setSaveError(error.message); throw error; }
   };
+  // Adds and logs on unplayed games go through the narrow POST, which contributor sessions may use too.
+  const quickWrite = async (body, message) => {
+    if (!canAdd || !syncReady) throw new Error('Sign in to add games.');
+    try {
+      const saved = await quickVestWrite(body);
+      revisionRef.current = saved.revision;
+      setGames(Array.isArray(saved.games) ? saved.games : games);
+      setSaveError('');
+      showToast?.(message);
+      return saved;
+    } catch (error) { setSaveError(error.message); throw error; }
+  };
   const handleSave = async (payload) => {
-    const next = editingGame ? games.map((game) => game.id === editingGame.id ? { ...game, ...payload } : game)
-      : [...games, { id: Math.max(0, ...games.map((game) => game.id)) + 1, ...payload }];
-    await persistGames(next);
-    setEditingGame(null);
+    if (editingGame) {
+      await persistGames(games.map((game) => game.id === editingGame.id ? { ...game, ...payload } : game));
+      setEditingGame(null);
+      return;
+    }
+    await quickWrite({ add: payload }, `${payload.opponent} saved.`);
+    const year = seasonEndYear(payload.date);
+    if (year && year !== vestSeason) setVestSeason(year);
   };
   const handleDelete = async (id) => { await persistGames(games.filter((game) => game.id !== id)); setEditingGame(null); };
-  const handleLogResult = (id, result, overtime) => persistGames(games.map((game) => game.id === id ? { ...game, result, overtime: Boolean(overtime) } : game)).catch(() => {});
+  const handleLogResult = (id, result, overtime) => quickWrite({ log: { id, result, overtime: Boolean(overtime) } }, 'Result saved.').catch(() => {});
+
+  // Results come from ESPN. A signed-in visit fills finals for saved games still waiting on one.
+  const syncedRef = useRef(false);
+  useEffect(() => {
+    if (!canAdd || !syncReady || syncedRef.current) return;
+    const today = getTodayDateString();
+    if (!games.some((game) => game.espn_event_id && game.result !== 'W' && game.result !== 'L' && game.date && game.date <= today)) return;
+    syncedRef.current = true;
+    quickVestWrite({ sync: true })
+      .then((saved) => {
+        if (saved.revision !== revisionRef.current) {
+          revisionRef.current = saved.revision;
+          setGames(Array.isArray(saved.games) ? saved.games : games);
+          showToast?.('Final scores loaded from ESPN.');
+        }
+      })
+      .catch(() => {});
+  }, [canAdd, syncReady, games, showToast]);
 
   // ── Tab routing for the sub-pages ──
   if (vestTab === 'rankings') {
@@ -530,12 +575,19 @@ export default function VestTrackerDashboard({ showToast, canEdit = false }) {
 
       {saveError && <p role="alert" className="vp-tip">{saveError}</p>}
       {syncReady && <VestGameForm
-        enabled={canEdit}
+        enabled={canAdd}
+        canDelete={canEdit}
         editingGame={editingGame}
         existingOutfits={existingOutfits}
+        schedule={pickerSchedule}
+        season={vestSeason}
+        seasonOptions={pickerSeasons}
+        onSeason={setVestSeason}
+        today={getTodayDateString()}
         onSave={handleSave}
         onDelete={handleDelete}
         onCancel={() => setEditingGame(null)}
+        onSignIn={onSignIn}
       />}
 
       {scoutingReport && <VestNextGame scoutingReport={scoutingReport} mostWorn={completedGames.length ? mostWorn : null} />}
@@ -567,19 +619,17 @@ export default function VestTrackerDashboard({ showToast, canEdit = false }) {
 
       <NetDegradedBanner netStatus={netStatus} seasonTitle={seasonTitle(seasonEndYearNow)} />
 
-      {canEdit && syncReady && upcomingGame && (
+      {canAdd && syncReady && upcomingGame && (
         showPostGame ? (
           <VestPostGame
             game={upcomingGame}
-            onLogResult={canEdit && syncReady ? handleLogResult : undefined}
+            onLogResult={handleLogResult}
           />
         ) : (
           <VestLockInPick
             upcomingGame={upcomingGame}
             existingOutfits={existingOutfits}
-            onUpdate={(id, patch) =>
-              persistGames(games.map((game) => game.id === id ? { ...game, ...patch } : game))
-            }
+            onUpdate={(id, patch) => quickWrite({ log: { id, outfit: patch.outfit, result: '' } }, 'Outfit saved.')}
           />
         )
       )}
@@ -592,7 +642,7 @@ export default function VestTrackerDashboard({ showToast, canEdit = false }) {
       <VestTimeline
         games={visibleTimelineGames}
         onEditGame={setViewingGame}
-        onLogResult={canEdit && syncReady ? handleLogResult : undefined}
+        onLogResult={canAdd && syncReady ? handleLogResult : undefined}
       />
 
       {outfitBriefs.length > 0 && <VestLeaderboard

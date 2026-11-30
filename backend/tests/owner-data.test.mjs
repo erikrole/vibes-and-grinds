@@ -150,7 +150,72 @@ test('Vest saves validate all rows, reject stale revisions, preserve metadata an
   } finally { await env.db.close(); }
 });
 
-test('contributor key can only add visits and photos', async () => {
+const espnEvent = (id, date, { opponent, completed = false, wi = 70, opp = 60, period = 2 }) => ({
+  id, date, competitions: [{ neutralSite: false, status: { period, type: { completed } }, competitors: [
+    { team: { id: '275', location: 'Wisconsin' }, homeAway: 'home', score: completed ? { value: wi } : {} },
+    { team: { id: '9', location: opponent }, homeAway: 'away', score: completed ? { value: opp } : {} },
+  ] }],
+});
+const espnStub = (events, calls = []) => async (url) => {
+  calls.push(url);
+  if (String(url).includes('seasontype=3')) return new Response(JSON.stringify({ events: [] }));
+  return new Response(JSON.stringify({ events }));
+};
+
+test('quick Vest writes take results from ESPN and only touch unplayed games', async () => {
+  const env = await fixture();
+  try {
+    const cookie = await login(env);
+    const events = [
+      espnEvent('901', '2026-02-01T01:00:00Z', { opponent: 'Iowa', completed: true, wi: 80, opp: 70, period: 3 }),
+      espnEvent('902', '2026-02-05T01:00:00Z', { opponent: 'Ohio State', completed: true, wi: 60, opp: 71 }),
+      espnEvent('903', '2099-03-01T01:00:00Z', { opponent: 'Indiana' }),
+    ];
+    const calls = [];
+    const post = async (body, fetcher = espnStub(events, calls)) => vestRoute(req('/api/vest/games', 'POST', body), env.DB, fetcher);
+    const pendingLinked = { id: 1, opponent: 'Ohio State', date: '2026-02-04', location: 'vs', outfit: 'Red Vest', result: '', espn_event_id: '902' };
+    const pendingManual = { id: 2, opponent: 'Scrimmage', date: '2026-01-02', location: 'vs', outfit: '', result: '' };
+    assert.equal((await vestRoute(req('/api/vest/games', 'PUT', { games: [pendingLinked, pendingManual], revision: 0 }), env.DB)).status, 200);
+
+    assert.equal((await post({ add: { opponent: '  ', date: '2026-03-01' } })).status, 400);
+    assert.equal((await post({})).status, 400);
+    assert.equal((await post({ add: { opponent: 'Ohio State', date: '2026-02-04', espn_event_id: '902' } })).status, 409);
+    // Future and unfinished games cannot be added.
+    assert.equal((await post({ add: { opponent: 'Indiana', date: '2099-02-28', espn_event_id: '903' } })).status, 400);
+    assert.equal((await post({ add: { opponent: 'Exhibition', date: '2099-01-01', result: 'W' } })).status, 400);
+    assert.equal((await post({ add: { opponent: 'Exhibition', date: '2026-01-01', result: '' } })).status, 400);
+    // ESPN down: nothing is saved.
+    assert.equal((await post({ add: { opponent: 'Iowa', date: '2026-01-31', espn_event_id: '901' } }, async () => new Response('', { status: 503 }))).status, 502);
+
+    // The client's result is ignored; ESPN's final and overtime win.
+    const added = await (await post({ add: { id: 77, opponent: ' Iowa ', date: '2026-01-31', location: 'vs', ranking: '12', espn_event_id: '901', result: 'L', outfit: 'Gray Zip' } })).json();
+    const iowa = added.games.find((game) => game.opponent === 'Iowa');
+    assert.equal(iowa.id, 3, 'the server assigns IDs');
+    assert.equal(iowa.result, 'W'); assert.equal(iowa.overtime, true); assert.equal(iowa.ranking, 12); assert.equal(iowa.outfit, 'Gray Zip');
+    assert.ok(calls.some((url) => url.includes('season=2026')), 'looks up the game season by end year');
+
+    // Linked results come from ESPN, never from a tap.
+    assert.equal((await post({ log: { id: 1, result: 'W' } })).status, 400);
+    const outfit = await (await post({ log: { id: 1, outfit: 'Blue Vest' } })).json();
+    assert.equal(outfit.games.find((game) => game.id === 1).outfit, 'Blue Vest');
+    const synced = await (await post({ sync: true })).json();
+    const ohioState = synced.games.find((game) => game.id === 1);
+    assert.equal(ohioState.result, 'L'); assert.equal(ohioState.outfit, 'Blue Vest'); assert.equal(ohioState.overtime, false);
+    const again = await post({ sync: true });
+    assert.equal((await again.json()).revision, synced.revision, 'a sync with nothing new does not write');
+
+    // A game ESPN does not list can still be logged by hand while it has no result.
+    const manual = await (await post({ log: { id: 2, result: 'W', overtime: true } })).json();
+    assert.equal(manual.games.find((game) => game.id === 2).result, 'W');
+    assert.equal((await post({ log: { id: 2, result: 'L' } })).status, 403);
+    assert.equal((await post({ log: { id: 99, outfit: 'x' } })).status, 404);
+
+    const history = await (await ownerDataRoute(req('/api/owner/vest-history', 'GET', null, cookie), env)).json();
+    assert.equal(history.length, 5, 'every quick write leaves a recovery snapshot');
+  } finally { await env.db.close(); }
+});
+
+test('contributor key can only add visits, photos, and Vest games', async () => {
   const env = { ...(await fixture()), CONTRIB_KEY_HASH: await hash('aj') };
   try {
     const wrong = await ownerSession(req('/api/owner/session', 'POST', { key: 'nope' }), env);
@@ -162,7 +227,8 @@ test('contributor key can only add visits and photos', async () => {
     const allowed = async (method, path) => (await authorizeWrite(req(path, method, {}, cookie), env)) === null;
     assert.equal(await allowed('POST', '/api/visits'), true);
     assert.equal(await allowed('POST', '/api/upload'), true);
-    for (const [method, path] of [['PUT', '/api/visits/1'], ['DELETE', '/api/visits/1'], ['POST', '/api/owner/backfill'], ['PUT', '/api/vest/games'], ['POST', '/api/owner/trash/1']]) {
+    assert.equal(await allowed('POST', '/api/vest/games'), true);
+    for (const [method, path] of [['PUT', '/api/visits/1'], ['DELETE', '/api/visits/1'], ['POST', '/api/owner/backfill'], ['PUT', '/api/vest/games'], ['DELETE', '/api/vest/games'], ['POST', '/api/owner/trash/1'], ['POST', '/api/owner/vest-history/1']]) {
       assert.equal(await allowed(method, path), false, `${method} ${path}`);
     }
     assert.equal(await isOwner(req('/api/visits', 'POST', {}, cookie), env), false);

@@ -1,5 +1,11 @@
 # Change notes
 
+## 2026-11-30 — Adding Vest games from ESPN finals
+
+Contributors could not add Vest games at all: the add button was hidden for anyone without the owner key, with no explanation. Both keys can now add games. **Add a game** lists the season's ESPN finals that aren't saved yet; tap one and pick the outfit. A season menu lets you add past seasons. Results always come from ESPN: the server looks up the final when a game is added, and fills in finals for saved games that are still waiting on one. Future games can't be added, and manual W/L taps only appear on games ESPN doesn't list. Hand entry is still available for played games ESPN misses. Signed-out visitors now see "Sign in to add a game" instead of nothing. Also fixed the sheet header collapsing on small screens and two low-contrast labels in dark mode.
+
+The ESPN parsing was checked against saved records and uwbadgers.com. All 35 saved 2025–26 games match ESPN's date, result and overtime. The one difference is BYU, which is saved as neutral (an approved correction) while ESPN lists it as away. All 32 ESPN games for 2026–27 match uwbadgers.com on date, opponent and result.
+
 ## 2026-11-01 — Smaller photos from the image CDN
 
 Journal assets also start a host-only 30-day HSTS policy for the custom domains, with no preload or subdomain expansion.

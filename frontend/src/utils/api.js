@@ -86,6 +86,17 @@ export async function syncVestGames(games, revision) {
   return response.json();
 }
 
+/** Add one game ({ add }) or log an unplayed one ({ log }). Owner and contributor sessions may use it. */
+export async function quickVestWrite(body) {
+  const response = await fetch(`${API_URL}/api/vest/games`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) await parseErrorResponse(response, 'Could not save the game.');
+  return response.json();
+}
+
 /** Wisconsin games on one date. Suggestions are optional, so any failure is just "no games". */
 export async function fetchBadgerGames(date, signal) {
   try {
