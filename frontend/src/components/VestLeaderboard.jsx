@@ -1,6 +1,7 @@
 import { memo, useState } from 'react';
 import { formatLocationLabel, outfitSampleNote } from '../utils/vestTrackerMath';
 import { Record } from './VestInsights';
+import VestChip from './VestChip';
 
 function splitCell(record) {
   if (!record?.games) return '—';
@@ -30,8 +31,8 @@ function VestLeaderboard({ briefs, selectedOutfit, onViewOutfit }) {
     <section className="vp-section" aria-labelledby="vest-outfits-heading">
       <div className="vp-section-head">
         <div>
-          <h2 id="vest-outfits-heading">Outfit records</h2>
-          <p className="vp-section-note">Completed games. Streaks are within that outfit, not the season line.</p>
+          <h2 id="vest-outfits-heading">Vest records</h2>
+          <p className="vp-section-note">Completed games. Streaks are within that vest, not the season line.</p>
         </div>
         <div className="vp-sort" role="group" aria-label="Sort outfit records">
           <button type="button" aria-pressed={sortBy === 'games'} onClick={() => setSortBy('games')} className={sortBy === 'games' ? 'is-active' : ''}>Most worn</button>
@@ -42,10 +43,10 @@ function VestLeaderboard({ briefs, selectedOutfit, onViewOutfit }) {
         <>
           <div className="vp-table-wrap">
             <table className="vp-table">
-              <caption className="sr-only">Outfit records with streaks, location splits, margin, and ranked opponents</caption>
+              <caption className="sr-only">Vest records with streaks, location splits, margin, and ranked opponents</caption>
               <thead>
                 <tr>
-                  <th scope="col">Outfit</th>
+                  <th scope="col">Vest</th>
                   <th scope="col">Record</th>
                   <th scope="col">Streak</th>
                   <th scope="col">Home</th>
@@ -61,7 +62,8 @@ function VestLeaderboard({ briefs, selectedOutfit, onViewOutfit }) {
                   return (
                     <tr key={brief.outfit} className={selectedOutfit === brief.outfit ? 'is-selected' : ''}>
                       <th scope="row">
-                        <button type="button" onClick={() => onViewOutfit(brief)}>
+                        <button type="button" onClick={() => onViewOutfit(brief)} className="vp-vest-cell">
+                          <VestChip name={brief.outfit} size="sm" />
                           {brief.outfit}
                           {sampleNote ? <span className="vp-sample">{sampleNote}</span> : null}
                         </button>
@@ -92,7 +94,7 @@ function VestLeaderboard({ briefs, selectedOutfit, onViewOutfit }) {
                     className={selectedOutfit === brief.outfit ? 'is-selected' : ''}
                   >
                     <span className="vp-outfit-card-top">
-                      <strong>{brief.outfit}</strong>
+                      <strong className="vp-vest-cell"><VestChip name={brief.outfit} size="sm" />{brief.outfit}</strong>
                       <Record wins={brief.wins} losses={brief.losses} />
                     </span>
                     <span className="vp-outfit-card-meta">

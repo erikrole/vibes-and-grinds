@@ -1,5 +1,21 @@
 # Change notes
 
+## 2026-11-30 — Vest design pass: chips, filter, highlights, comparison, share card
+
+- **Vest chips.** Each vest now has a small garment icon (vest, zip-up, puffer, pullover, polo or suit) in a color taken from its name. The chip appears in the game list, picker, filter, charts, records and popups. Pink, light gray and dark gray now get their own colors, and black chips get an outline so they show in dark mode.
+- **Vest filter bar.** A row of vest buttons with their records sits under the tabs. One tap filters the record, scoreboard and game list, and highlights that vest's games in the season line.
+- **Season line.** Each game's W/L square has a bar in that vest's color underneath, and tapping a game opens it.
+- **Margin chart.** Average margins now run left and right from a zero line, with game counts. Vests with only one or two games are faded. It can be sorted by most worn or by margin.
+- **Game popup.** It now shows the final score, halftime score, venue, TV, attendance and that day's coffee stop. Neutral-site games are labeled as neutral in the game list and popups.
+- **Vest popup.** It shows this season's record and the all-time record, a season-by-season breakdown, and buttons to filter, compare or share.
+- **Season highlights.** Factual plaques for longest vest streak, biggest win, closest win, vests worn and most ranked wins. Each one opens its game or vest. These replace the collapsed Storylines tab.
+- **Tale of the tape.** Two vests side by side, starting with the two most worn: record, win %, margin, points scored and allowed, home/away/neutral, ranked record and best win run. The stronger number in each row is marked.
+- **Logging.** After a tap, the stamp shows the vest's new record. The vest worn most recently is marked "Worn last game". A search box appears once there are more than 10 vests. When other games still need a vest, a "Next" button steps to the next one.
+- **Share card.** A 1080×1350 PNG for a vest: color swatch, record, win bar, best run, average margin and biggest wins. It opens the phone's share sheet where available and downloads otherwise.
+- **Fixes.** Two Vest colors had no dark-mode values, which made some popup and Storylines text unreadable. The scoreboard now shows a home record. The vest popup's game list and the Game Stats tab now stay within the selected season.
+
+Uploading real photos of each vest is not included. It would need a new table and storage path, so it waits for approval.
+
 ## 2026-11-30 — Season log and vest picker
 
 AJ works every game, so the dashboard now lists every game of the season, newest first, with ESPN's result and final score. Each game shows the vest AJ wore, or a **Log vest** button if it isn't logged yet. The header counts how many games still need a vest. **Log vest** opens a picker with a tile for each vest, showing a color swatch, all-time record, win bar, current streak, and a "Best record" or "Most worn" badge. Tapping a tile logs it, and a short stamp animation confirms the vest and result (shortened with reduced motion). New vests can be added from the picker, and games ESPN doesn't list can still be logged by hand. The old add-a-game sheet and the recent-games timeline are replaced.

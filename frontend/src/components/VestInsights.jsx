@@ -1,4 +1,6 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
+import VestChip from './VestChip';
+import { vestSwatch } from '../utils/vestPicker';
 import { formatDate, formatLocationLabel } from '../utils/vestTrackerMath';
 import { outfitSampleNote } from '../utils/vestTrackerMath';
 
@@ -17,42 +19,46 @@ function splitText(record) {
   return `${record.wins}–${record.losses}`;
 }
 
-function VestInsights({ games, briefs, lucky, halftime, maxMargin, coffeeTieIn = null }) {
+function VestInsights({ games, briefs, lucky, halftime, highlight = null, onViewGame, coffeeTieIn = null }) {
+  const [marginSort, setMarginSort] = useState('games');
   const done = (games || []).filter((game) => game.result === 'W' || game.result === 'L');
   if (!done.length) return null;
   const wins = done.filter((game) => game.result === 'W').length;
-  const scale = Math.max(1, maxMargin || 1);
+  const withMargin = (briefs || []).filter((brief) => brief.margin);
+  const scale = Math.max(1, ...withMargin.map((brief) => Math.abs(brief.margin.avg)));
+  const marginRows = [...withMargin].sort((a, b) => marginSort === 'margin'
+    ? b.margin.avg - a.margin.avg || b.games - a.games
+    : b.games - a.games || a.outfit.localeCompare(b.outfit));
 
   return (
     <div className="vp-insights">
       <section className="vp-section" aria-labelledby="vest-strip-heading">
         <div className="vp-section-head">
           <h2 id="vest-strip-heading">Season line</h2>
-          <p className="vp-section-note">Oldest first. {wins}–{done.length - wins}.</p>
+          <p className="vp-section-note">Oldest first. {wins}–{done.length - wins}. The bar under each game is the vest.{highlight ? ` ${highlight} games are lit.` : ''}</p>
         </div>
-        <div
-          className="vp-strip"
-          role="img"
-          aria-label={`Season results, oldest first: ${wins} wins and ${done.length - wins} losses.`}
-        >
-          {done.map((game) => (
-            <span
-              key={game.id}
-              className={game.result === 'W' ? 'is-w' : 'is-l'}
-              title={`${game.result === 'W' ? 'Win' : 'Loss'}, ${formatLocationLabel(game.location, 'full')} ${game.opponent}, ${formatDate(game.date) || game.date}`}
-            >
-              {game.result}
-            </span>
-          ))}
-        </div>
+        <ol className="vp-ribbon" aria-label={`Season results, oldest first: ${wins} wins and ${done.length - wins} losses.`}>
+          {done.map((game) => {
+            const label = `${game.result === 'W' ? 'Win' : 'Loss'}, ${formatLocationLabel(game.location, 'full')} ${game.opponent}, ${formatDate(game.date) || game.date}${game.outfit ? `, ${game.outfit}` : ''}`;
+            const dim = highlight && game.outfit !== highlight;
+            return (
+              <li key={game.id} className={dim ? 'is-dim' : ''}>
+                <button type="button" title={label} aria-label={label} onClick={onViewGame ? () => onViewGame(game) : undefined} disabled={!onViewGame}>
+                  <span className={`vp-ribbon-result ${game.result === 'W' ? 'is-w' : 'is-l'}`}>{game.result}</span>
+                  <span className="vp-ribbon-vest" style={{ '--swatch': game.outfit ? vestSwatch(game.outfit) : 'transparent' }} />
+                </button>
+              </li>
+            );
+          })}
+        </ol>
       </section>
 
       {coffeeTieIn}
 
       {lucky && (
         <p className="vp-callout">
-          <span className="vp-kicker vp-kicker-ink">Lucky outfit</span>
-          <strong>{lucky.outfit}</strong>
+          <span className="vp-kicker vp-kicker-ink">Lucky vest</span>
+          <strong className="vp-callout-vest"><VestChip name={lucky.outfit} size="sm" />{lucky.outfit}</strong>
           <Record wins={lucky.wins} losses={lucky.losses} />
           <span>
             Best win rate in at least three games.
@@ -62,23 +68,29 @@ function VestInsights({ games, briefs, lucky, halftime, maxMargin, coffeeTieIn =
         </p>
       )}
 
-      {briefs?.some((brief) => brief.margin) && (
+      {marginRows.length > 0 && (
         <section className="vp-section" aria-labelledby="vest-margin-heading">
           <div className="vp-section-head">
-            <h2 id="vest-margin-heading">Margin by outfit</h2>
-            <p className="vp-section-note">Average final margin. Wisconsin’s score minus the opponent.</p>
+            <div>
+              <h2 id="vest-margin-heading">Margin by vest</h2>
+              <p className="vp-section-note">Average final margin from zero. Faded bars are one or two games.</p>
+            </div>
+            <div className="vp-sort" role="group" aria-label="Sort margins">
+              <button type="button" aria-pressed={marginSort === 'games'} onClick={() => setMarginSort('games')} className={marginSort === 'games' ? 'is-active' : ''}>Most worn</button>
+              <button type="button" aria-pressed={marginSort === 'margin'} onClick={() => setMarginSort('margin')} className={marginSort === 'margin' ? 'is-active' : ''}>Margin</button>
+            </div>
           </div>
-          <ul className="vp-margins">
-            {briefs.filter((brief) => brief.margin).sort((a, b) => b.games - a.games || a.outfit.localeCompare(b.outfit)).map((brief) => {
+          <ul className="vp-diverge">
+            {marginRows.map((brief) => {
               const avg = brief.margin.avg;
-              const width = Math.max(8, Math.round((Math.abs(avg) / scale) * 100));
+              const width = `${Math.max(3, Math.round((Math.abs(avg) / scale) * 50))}%`;
               return (
-                <li key={brief.outfit}>
-                  <span className="vp-margin-name">{brief.outfit}</span>
-                  <span className="vp-margin-track" aria-hidden="true">
-                    <span className={avg >= 0 ? 'is-w' : 'is-l'} style={{ width: `${width}%` }} />
+                <li key={brief.outfit} className={`${brief.margin.games <= 2 ? 'is-small' : ''} ${highlight && highlight !== brief.outfit ? 'is-dim' : ''}`.trim()}>
+                  <span className="vp-diverge-name"><VestChip name={brief.outfit} size="sm" /><span>{brief.outfit}</span><small>{brief.margin.games}g</small></span>
+                  <span className="vp-diverge-track" aria-hidden="true">
+                    <span className={avg >= 0 ? 'is-w' : 'is-l'} style={{ width }} />
                   </span>
-                  <span className={avg >= 0 ? 'is-win' : 'is-loss'}>{signed(avg)}</span>
+                  <span className={`vp-diverge-value ${avg >= 0 ? 'is-win' : 'is-loss'}`}>{signed(avg)}</span>
                 </li>
               );
             })}

@@ -14,7 +14,7 @@ const boxRows = [
   ['Turnovers', 'wi_turnovers', 'opp_turnovers'],
 ];
 
-export default function GameStatsPanel({ games: vestGames }) {
+export default function GameStatsPanel({ games: vestGames, season }) {
   const [scoreData, setScoreData] = useState([]);
   const [scoreStatus, setScoreStatus] = useState('loading');
   const [scoreSource, setScoreSource] = useState('espn');
@@ -29,14 +29,14 @@ export default function GameStatsPanel({ games: vestGames }) {
     setGameDetail(null);
     setDetailLoading(false);
     setScoreStatus('loading');
-    fetchVestScores().then((data) => {
+    fetchVestScores(season).then((data) => {
       if (cancelled) return;
       setScoreData(Array.isArray(data.games) ? data.games : []);
       setScoreSource(data.source);
       setScoreStatus('loaded');
     }).catch(() => { if (!cancelled) setScoreStatus('error'); });
     return () => { cancelled = true; detailRequest.current++; };
-  }, [vestGames]);
+  }, [vestGames, season]);
 
   const stats = useMemo(() => computeScoreStats(scoreData, vestGames), [scoreData, vestGames]);
   const handleExpand = async (game) => {

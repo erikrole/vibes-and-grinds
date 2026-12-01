@@ -1,17 +1,23 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import useFocusTrap from '../hooks/useFocusTrap';
 import { formatDate, formatLocationLabel, toSuperscript } from '../utils/vestTrackerMath';
+import { seasonBreakdown } from '../utils/vestHighlights';
+import { vestRecords } from '../utils/vestPicker';
+import { shareVestCard } from '../utils/vestShareCard';
 import { Record } from './VestInsights';
+import VestChip from './VestChip';
 
-export default function VestDetailModal({ game, outfit, games, onClose, onEditGame, onFilterOutfit }) {
+const isDone = (game) => game.result === 'W' || game.result === 'L';
+
+export default function VestDetailModal({ game, outfit, seasonGames, allGames, scores, coffeeByDate, seasonLabel, onClose, onEditGame, onFilterOutfit, onCompare }) {
   const panelRef = useRef(null);
   const closeRef = useRef(null);
   const handleClose = useCallback(() => onClose(), [onClose]);
   useFocusTrap(panelRef, { onEscape: handleClose, initialFocusRef: closeRef });
 
-  const outfitGames = useMemo(
-    () => outfit ? games.filter((entry) => entry.outfit === outfit.outfit && (entry.result === 'W' || entry.result === 'L')) : [],
-    [games, outfit]
+  const scoreRow = useMemo(
+    () => game ? (scores || []).find((row) => String(row.game_id) === String(game.id) || (game.espn_event_id && String(row.espn_event_id) === String(game.espn_event_id))) : null,
+    [game, scores]
   );
 
   return (
@@ -20,13 +26,26 @@ export default function VestDetailModal({ game, outfit, games, onClose, onEditGa
       <div className="dialog-positioner">
         <section ref={panelRef} className="dialog-panel max-w-2xl overflow-y-auto vt-detail-panel">
           <header className="vt-section-head sticky top-0 z-10 bg-[color:var(--vt-card)]">
-            <span className="vt-label vt-label-red">{game ? 'Game Detail' : 'Outfit Detail'}</span>
+            <span className="vt-label vt-label-red">{game ? 'Game' : 'Vest'}</span>
             <button ref={closeRef} type="button" onClick={handleClose} className="vt-label hover:text-[color:var(--vt-ink)]">Close</button>
           </header>
           {game ? (
-            <GameDetail game={game} onEdit={onEditGame ? () => { onClose(); onEditGame(game); } : undefined} />
+            <GameDetail
+              game={game}
+              score={scoreRow}
+              coffee={coffeeByDate?.[game.date] || []}
+              onEdit={onEditGame ? () => { onClose(); onEditGame(game); } : undefined}
+            />
           ) : (
-            <OutfitDetail outfit={outfit} games={outfitGames} onFilter={() => { onFilterOutfit(outfit.outfit); onClose(); }} />
+            <OutfitDetail
+              outfit={outfit}
+              seasonGames={seasonGames}
+              allGames={allGames}
+              seasonLabel={seasonLabel}
+              scores={scores}
+              onFilter={() => { onFilterOutfit(outfit.outfit); onClose(); }}
+              onCompare={onCompare ? () => { onCompare(outfit.outfit); onClose(); } : undefined}
+            />
           )}
         </section>
       </div>
@@ -34,58 +53,110 @@ export default function VestDetailModal({ game, outfit, games, onClose, onEditGa
   );
 }
 
-function GameDetail({ game, onEdit }) {
-  const pending = game.result !== 'W' && game.result !== 'L';
+function GameDetail({ game, score, coffee, onEdit }) {
+  const done = isDone(game);
+  const hasScore = score?.wisconsin_score != null && score?.opponent_score != null;
+  const hasHalf = score?.wisconsin_h1 != null && score?.opponent_h1 != null;
+  const where = [score?.venue, score?.venue_city].filter(Boolean).join(', ');
   return (
-    <div className="p-5 sm:p-7">
-      <p className="vt-label">{formatDate(game.date) || 'Date TBD'}</p>
-      <h2 id="vest-detail-title" className="vt-display-tight text-3xl sm:text-4xl mt-2 uppercase">
-        {formatLocationLabel(game.location, 'short')} {game.ranking ? <span className="text-[color:var(--vt-red)]">{toSuperscript(game.ranking)}</span> : null}{game.opponent}
+    <div className="vd-body">
+      <p className="vt-label">
+        {formatDate(game.date) || 'Date TBD'}
+        {game.location === 'N' ? <span className="vd-tag">Neutral site</span> : null}
+      </p>
+      <h2 id="vest-detail-title" className="vd-title">
+        {formatLocationLabel(game.location, 'full')} {game.ranking ? <span className="vp-rank">{toSuperscript(game.ranking)}</span> : null}{game.opponent}
       </h2>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-6">
-        <DetailMetric label="Result" value={pending ? 'TBD' : game.result} tone={game.result === 'W' ? 'win' : game.result === 'L' ? 'loss' : ''} />
-        <DetailMetric label="Outfit" value={game.outfit || 'TBD'} />
-        <DetailMetric label="Location" value={formatLocationLabel(game.location, 'adjective')} />
-        <DetailMetric label="Context" value={[game.quadrant ? `Q${game.quadrant}` : null, game.overtime ? 'OT' : null].filter(Boolean).join(' · ') || 'Regular'} />
+      <div className="vd-final">
+        <span className={`vpk-result ${game.result === 'W' ? 'is-w' : game.result === 'L' ? 'is-l' : 'is-tbd'}`}>
+          {done ? game.result : 'TBD'}{hasScore ? ` ${score.wisconsin_score}–${score.opponent_score}` : ''}{game.overtime ? ' OT' : ''}
+        </span>
+        {game.outfit ? <VestChip name={game.outfit} size="md" showName /> : <span className="vsl-missing">No vest logged</span>}
       </div>
-      <div className="mt-6 pt-5 border-t border-[color:var(--vt-rule)] flex justify-end">
-        {onEdit && <button type="button" onClick={onEdit} className="vt-btn-primary">Edit game</button>}
-      </div>
+      <dl className="vd-facts">
+        {hasHalf && <Fact label="Halftime" value={`${score.wisconsin_h1}–${score.opponent_h1}`} />}
+        {where && <Fact label="Venue" value={where} />}
+        {score?.broadcast && <Fact label="TV" value={score.broadcast} />}
+        {score?.attendance ? <Fact label="Attendance" value={Number(score.attendance).toLocaleString()} /> : null}
+        {game.quadrant ? <Fact label="NET quadrant" value={`Q${game.quadrant}`} /> : null}
+        {coffee.length > 0 && <Fact label="Coffee that day" value={coffee.map((stop) => stop.shop).join(' · ')} />}
+      </dl>
+      {onEdit && (
+        <div className="vd-actions"><button type="button" onClick={onEdit} className="vt-btn-ghost text-sm">Edit game</button></div>
+      )}
     </div>
   );
 }
 
-function OutfitDetail({ outfit, games, onFilter }) {
+function OutfitDetail({ outfit, seasonGames, allGames, seasonLabel, scores, onFilter, onCompare }) {
+  const [sharing, setSharing] = useState('');
+  const name = outfit?.outfit;
+  const history = useMemo(() => (seasonGames || []).filter((entry) => entry.outfit === name && isDone(entry)), [seasonGames, name]);
+  const career = useMemo(() => vestRecords(allGames || []).find((record) => record.vest === name), [allGames, name]);
+  const seasons = useMemo(() => seasonBreakdown(allGames || [], name), [allGames, name]);
   if (!outfit) return null;
+
+  const share = async () => {
+    setSharing('Making the card…');
+    try { setSharing(await shareVestCard({ outfit, career, games: allGames, scores })); }
+    catch { setSharing('Could not make the card.'); }
+  };
+
   return (
-    <div className="p-5 sm:p-7">
-      <p className="vt-label">Outfit record</p>
-      <h2 id="vest-detail-title" className="vt-display-tight text-3xl sm:text-4xl mt-2 uppercase">{outfit.outfit}</h2>
-      <p className="vt-mono text-sm text-[color:var(--vt-ink-mute)] mt-2">{outfit.games} completed {outfit.games === 1 ? 'game' : 'games'}</p>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-6">
-        <DetailMetric label="Record" value={<Record wins={outfit.wins} losses={outfit.losses} />} />
-        <DetailMetric label="Raw win rate" value={`${outfit.winRatePct}%`} />
-        <DetailMetric label="Games" value={outfit.games} />
-        <DetailMetric label="Road record" value={<Record wins={outfit.roadWins || 0} losses={outfit.roadLosses || 0} />} />
-      </div>
-      <div className="mt-6">
-        <p className="vt-label mb-2">Game history</p>
-        <div className="divide-y divide-[color:var(--vt-rule)] border-y border-[color:var(--vt-rule)]">
-          {[...games].reverse().map((entry) => (
-            <div key={entry.id} className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] gap-3 py-3 items-center">
-              <strong className={`vp-mini-result ${entry.result === 'W' ? 'is-w' : 'is-l'}`}>{entry.result}</strong>
-              <span className="vt-condensed uppercase truncate">{formatLocationLabel(entry.location, 'short')} {entry.opponent}</span>
-              <small className="vt-mono text-[10px] text-[color:var(--vt-ink-faint)]">{formatDate(entry.date)}</small>
-            </div>
-          ))}
+    <div className="vd-body">
+      <div className="vd-vest-head">
+        <VestChip name={name} size="lg" />
+        <div>
+          <p className="vt-label">Vest</p>
+          <h2 id="vest-detail-title" className="vd-title">{name}</h2>
         </div>
       </div>
-      <div className="mt-6 flex justify-end"><button type="button" onClick={onFilter} className="vt-btn-primary">Filter Dashboard</button></div>
+      <div className="vd-records">
+        <div>
+          <span className="vp-kicker vp-kicker-ink">{seasonLabel || 'This season'}</span>
+          <strong><Record wins={outfit.wins} losses={outfit.losses} /></strong>
+          <small>{outfit.winRatePct}% · {outfit.games} {outfit.games === 1 ? 'game' : 'games'}</small>
+        </div>
+        {career && (
+          <div>
+            <span className="vp-kicker vp-kicker-ink">All-time</span>
+            <strong><Record wins={career.wins} losses={career.losses} /></strong>
+            <small>{Math.round(career.pct * 100)}% · {career.games} {career.games === 1 ? 'game' : 'games'}</small>
+          </div>
+        )}
+        <div>
+          <span className="vp-kicker vp-kicker-ink">Home · away · neutral</span>
+          <strong className="vd-splits">{split(outfit.home)} · {split(outfit.away)} · {split(outfit.neutral)}</strong>
+          {outfit.margin ? <small>Average margin {outfit.margin.avg > 0 ? '+' : ''}{outfit.margin.avg}</small> : null}
+        </div>
+      </div>
+      {seasons.length > 1 && (
+        <p className="vd-seasons">{seasons.map((season) => `${season.label} ${season.wins}–${season.losses}`).join(' · ')}</p>
+      )}
+      <p className="vt-label mt-6 mb-2">{seasonLabel || 'Season'} games</p>
+      <ul className="vd-history">
+        {[...history].reverse().map((entry) => (
+          <li key={entry.id}>
+            <strong className={`vp-mini-result ${entry.result === 'W' ? 'is-w' : 'is-l'}`}>{entry.result}</strong>
+            <span>{formatLocationLabel(entry.location, 'full')} {entry.opponent}{entry.location === 'N' ? ' (N)' : ''}</span>
+            <small>{formatDate(entry.date)}</small>
+          </li>
+        ))}
+      </ul>
+      <div className="vd-actions">
+        <button type="button" onClick={onFilter} className="vt-btn-primary text-sm">Show only {name}</button>
+        {onCompare && <button type="button" onClick={onCompare} className="vt-btn-ghost text-sm">Compare with…</button>}
+        <button type="button" onClick={share} className="vt-btn-ghost text-sm">Share card</button>
+      </div>
+      {sharing && <p role="status" className="vp-section-note mt-2">{sharing}</p>}
     </div>
   );
 }
 
-function DetailMetric({ label, value, tone }) {
-  const toneClass = tone === 'win' ? 'is-win' : tone === 'loss' ? 'is-loss' : '';
-  return <div className="vt-card-inset p-3 min-w-0"><span className="vt-label text-[9px] block">{label}</span><strong className={`text-xl sm:text-2xl mt-1 block truncate ${toneClass}`}>{value}</strong></div>;
+function split(record) {
+  return record?.games ? `${record.wins}–${record.losses}` : '—';
+}
+
+function Fact({ label, value }) {
+  return <div><dt className="vp-kicker vp-kicker-ink">{label}</dt><dd>{value}</dd></div>;
 }

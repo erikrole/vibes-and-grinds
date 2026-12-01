@@ -35,7 +35,10 @@ import VestScoreboard from './VestScoreboard';
 import VestNextGame from './VestNextGame';
 import VestLeaderboard from './VestLeaderboard';
 import VestInsights, { CoffeeTieIn } from './VestInsights';
-import VestExtras from './VestExtras';
+import VestCompare from './VestExtras';
+import VestPlaques from './VestPlaques';
+import VestChip from './VestChip';
+import { buildPlaques } from '../utils/vestHighlights';
 import VestGameForm from './VestGameForm';
 import VestLockInPick from './VestLockInPick';
 import VestPostGame from './VestPostGame';
@@ -228,10 +231,6 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
     () => (coffeeStatus === 'ready' ? buildCoffeeBrief(coffeeVisits, completedGames, scoreGames) : null),
     [coffeeStatus, coffeeVisits, completedGames, scoreGames]
   );
-  const maxMargin = useMemo(() => {
-    const values = outfitBriefs.map((brief) => Math.abs(brief.margin?.avg || 0));
-    return values.length ? Math.max(...values) : 0;
-  }, [outfitBriefs]);
 
 
   // Filtered scoreboard summary.
@@ -263,7 +262,10 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
     const ot = completedGames.filter((g) => g.overtime);
     const otW = ot.filter((g) => g.result === 'W').length;
 
+    const home = completedGames.filter((g) => (g.location || 'vs') === 'vs');
+    const homeW = home.filter((g) => g.result === 'W').length;
     const pills = [];
+    if (home.length) pills.push({ label: 'Home', wins: homeW, losses: home.length - homeW });
     if (road.length) pills.push({ label: 'Road', wins: roadW, losses: road.length - roadW });
     if (neutral.length) pills.push({ label: 'Neutral', wins: neutralW, losses: neutral.length - neutralW });
     if (ot.length) pills.push({ label: 'OT', wins: otW, losses: ot.length - otW });
@@ -292,6 +294,15 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
 
   const mostWorn = useMemo(() => [...outfitStats].sort((a, b) => b.games - a.games)[0], [outfitStats]);
 
+  const plaques = useMemo(() => buildPlaques(completedGames, scoreGames, outfitBriefs), [completedGames, scoreGames, outfitBriefs]);
+  const [comparePick, setComparePick] = useState(null);
+  const compareRef = useRef(null);
+  const openCompare = (vest) => {
+    setComparePick({ vest, at: Date.now() });
+    requestAnimationFrame(() => compareRef.current?.scrollIntoView({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }));
+  };
+  const viewVest = (name) => { const brief = outfitBriefs.find((entry) => entry.outfit === name); if (brief) setViewingOutfit(brief); };
+
   const seasonEndYearNow = currentSeasonEndYear();
   const preseason = vestSeason === seasonEndYearNow && completedGames.length === 0;
   const recordSeason = dominantSeasonLabel(completedGames) || seasonLabel(vestSeason);
@@ -300,22 +311,6 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
     return years.length ? Math.max(...years) : null;
   }, [sortedGames, vestSeason]);
 
-  // Badges per outfit, narrative-style.
-  const outfitBadges = useMemo(() => {
-    const badges = {};
-    for (const stat of outfitStats) {
-      const list = [];
-      const s = countTrailingStreak(stat.results);
-      if (s && s.count >= 3 && s.result === 'W') list.push(`${s.count} consecutive wins`);
-      else if (s && s.count >= 3 && s.result === 'L') list.push(`${s.count} consecutive losses`);
-      if (stat.roadWins >= 3) list.push(`Road record (${stat.roadWins}-${stat.roadLosses})`);
-      if (stat.quadrants[1].wins >= 2) list.push(`Q1 record (${stat.quadrants[1].wins}-${stat.quadrants[1].losses})`);
-      if (stat.games >= 3 && stat.losses === 0) list.push('Undefeated');
-      if (stat.otWins >= 2) list.push(`Overtime record (${stat.otWins}-${stat.otLosses})`);
-      if (list.length) badges[stat.outfit] = list;
-    }
-    return badges;
-  }, [outfitStats]);
 
   // Next game scouting report.
   const upcomingGame = useMemo(
@@ -365,67 +360,6 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
     };
   }, [upcomingGame, netLookup, completedGames]);
 
-  // Season storylines (single pass over completed games).
-  const milestones = useMemo(() => {
-    if (!completedGames.length) return [];
-    let maxStreak = 0;
-    let curStreak = 0;
-    const outfitStreaks = {};
-    let firstQ1Road = null;
-    let worstLoss = null;
-    let worstRank = 0;
-    let bestWin = null;
-    let bestRank = 999;
-    let otWins = 0;
-    let otTotal = 0;
-
-    for (const g of completedGames) {
-      if (g.result === 'W') {
-        curStreak += 1;
-        if (curStreak > maxStreak) maxStreak = curStreak;
-      } else {
-        curStreak = 0;
-      }
-
-      if (g.outfit) {
-        if (!outfitStreaks[g.outfit]) outfitStreaks[g.outfit] = { max: 0, cur: 0 };
-        if (g.result === 'W') {
-          outfitStreaks[g.outfit].cur += 1;
-          outfitStreaks[g.outfit].max = Math.max(outfitStreaks[g.outfit].max, outfitStreaks[g.outfit].cur);
-        } else {
-          outfitStreaks[g.outfit].cur = 0;
-        }
-      }
-
-      const rank = findNetRankForOpponent(netLookup, g.opponent);
-      if (!firstQ1Road && g.result === 'W' && g.location === '@' && getQuadrant('@', rank) === 1) {
-        firstQ1Road = g;
-      }
-      if (rank) {
-        if (g.result === 'W' && rank < bestRank) { bestRank = rank; bestWin = g; }
-        if (g.result === 'L' && rank > worstRank) { worstRank = rank; worstLoss = g; }
-      }
-      if (g.overtime) {
-        otTotal += 1;
-        if (g.result === 'W') otWins += 1;
-      }
-    }
-
-    const ms = [];
-    if (maxStreak >= 3) ms.push({ text: `Longest win streak: ${maxStreak} games` });
-
-    let bestOutfitStreak = { outfit: null, count: 0 };
-    for (const [outfit, data] of Object.entries(outfitStreaks)) {
-      if (data.max > bestOutfitStreak.count) bestOutfitStreak = { outfit, count: data.max };
-    }
-    if (bestOutfitStreak.count >= 3) ms.push({ text: `Best outfit streak: ${bestOutfitStreak.count}W in ${bestOutfitStreak.outfit}` });
-    if (firstQ1Road) ms.push({ text: `First Q1 road win: ${formatLocationLabel('@', 'full')} ${firstQ1Road.opponent}` });
-    if (worstLoss && worstRank > 150) ms.push({ text: `Worst loss: ${formatLocationLabel(worstLoss.location, 'full')} ${worstLoss.opponent} (NET #${worstRank})` });
-    if (bestWin && bestRank <= 25) ms.push({ text: `Best win: ${formatLocationLabel(bestWin.location, 'full')} ${bestWin.opponent} (NET #${bestRank})` });
-    if (otTotal >= 2) ms.push({ text: `Overtime record: ${otWins}–${otTotal - otWins}` });
-
-    return ms;
-  }, [completedGames, netLookup]);
 
   useEffect(() => {
     let cancelled = false;
@@ -530,7 +464,7 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
         <VestPageHero preseason={preseason} endYear={seasonEndYearNow} priorLabel={priorSeason ? seasonTitle(priorSeason) : ''} recordSeason={recordSeason} vestSeason={vestSeason} seasonOptions={seasonOptions} onSeason={setVestSeason} />
         <TabBar value={vestTab} onChange={setVestTab} />
         <Suspense fallback={<LoadingPanel />}>
-          <GameStatsPanel games={seasonSortedGames} />
+          <GameStatsPanel games={seasonSortedGames} season={vestSeason} />
         </Suspense>
       </main>
     );
@@ -562,6 +496,8 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
       </VestPageHero>
       <TabBar value={vestTab} onChange={setVestTab} />
 
+      <ClosetRail briefs={outfitBriefs} total={{ wins: teamWins, losses: teamLosses }} selected={selectedOutfit} onSelect={setSelectedOutfit} />
+
       {saveError && <p role="alert" className="vp-tip">{saveError}</p>}
       {syncReady && <VestGameForm
         enabled={canAdd}
@@ -591,16 +527,20 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
         onManual={() => setManualRequest((count) => count + 1)}
         seasonTitle={seasonTitle(vestSeason)}
         loading={scheduleLoading}
+        filter={selectedOutfit}
+        onClearFilter={() => setSelectedOutfit(null)}
+        coffeeByDate={coffeeBrief?.byDate}
       />
 
       {scoutingReport && <VestNextGame scoutingReport={scoutingReport} mostWorn={completedGames.length ? mostWorn : null} />}
 
       <VestInsights
-        games={selectedOutfit ? completedGames.filter((game) => game.outfit === selectedOutfit) : completedGames}
-        briefs={selectedOutfit ? outfitBriefs.filter((brief) => brief.outfit === selectedOutfit) : outfitBriefs}
+        games={completedGames}
+        briefs={outfitBriefs}
+        highlight={selectedOutfit}
+        onViewGame={setViewingGame}
         lucky={selectedOutfit ? null : lucky}
         halftime={selectedOutfit ? null : halftime}
-        maxMargin={maxMargin}
         coffeeTieIn={completedGames.length > 0 ? (
           <CoffeeTieIn
             coffee={coffeeBrief}
@@ -611,6 +551,8 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
         ) : null}
       />
 
+
+      <VestPlaques plaques={plaques} onViewGame={setViewingGame} onViewVest={viewVest} />
 
       {completedGames.length > 0 && <NetDegradedBanner netStatus={netStatus} seasonTitle={seasonTitle(seasonEndYearNow)} />}
 
@@ -640,21 +582,21 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
         <NetStatusFooter netStatus={netStatus} count={netRankings.length} />
       )}
 
-      <VestExtras
-        milestones={milestones}
-        outfitStats={outfitStats}
-        outfitBadges={outfitBadges}
-        netStatus={netStatus}
-      />
+      <VestCompare ref={compareRef} briefs={outfitBriefs} games={completedGames} scores={scoreGames} pick={comparePick} />
 
       {(viewingGame || viewingOutfit) && (
         <VestDetailModal
           game={viewingGame}
           outfit={viewingOutfit}
-          games={games}
+          seasonGames={seasonSortedGames}
+          allGames={games}
+          scores={scoreGames}
+          coffeeByDate={coffeeBrief?.byDate}
+          seasonLabel={seasonTitle(vestSeason)}
           onClose={() => { setViewingGame(null); setViewingOutfit(null); }}
           onEditGame={canEdit && syncReady ? setEditingGame : undefined}
           onFilterOutfit={setSelectedOutfit}
+          onCompare={outfitBriefs.length >= 2 ? openCompare : undefined}
         />
       )}
 
@@ -662,12 +604,22 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
   );
 }
 
-function StorylineStrip({ milestones }) {
-  if (!milestones?.length) return null;
+/** One-tap vest filter: every vest worn this season with its record. */
+function ClosetRail({ briefs, total, selected, onSelect }) {
+  if (!briefs?.length) return null;
+  const sorted = [...briefs].sort((a, b) => b.games - a.games || a.outfit.localeCompare(b.outfit));
   return (
-    <p className="vp-note">
-      {milestones.slice(0, 3).map((item) => item.text).join(' · ')}
-    </p>
+    <div className="vp-rail" role="group" aria-label="Filter by vest">
+      <button type="button" aria-pressed={!selected} className={!selected ? 'is-active' : ''} onClick={() => onSelect(null)}>
+        All <span>{total.wins}–{total.losses}</span>
+      </button>
+      {sorted.map((brief) => (
+        <button key={brief.outfit} type="button" aria-pressed={selected === brief.outfit} className={selected === brief.outfit ? 'is-active' : ''}
+          onClick={() => onSelect(selected === brief.outfit ? null : brief.outfit)}>
+          <VestChip name={brief.outfit} size="sm" />{brief.outfit} <span>{brief.wins}–{brief.losses}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -677,7 +629,7 @@ function NetDegradedBanner({ netStatus, seasonTitle: title }) {
     ? 'Loading NET rankings. Quadrants will show up once they are in.'
     : netStatus === 'unreleased'
       ? `The ${title} NET is not out yet. Rankings usually arrive early in the new year.`
-      : 'NET rankings are offline. Saved results and outfit records are still here.';
+      : 'NET rankings are offline. Saved results and vest records are still here.';
   return <p className="vp-note">{detail}</p>;
 }
 

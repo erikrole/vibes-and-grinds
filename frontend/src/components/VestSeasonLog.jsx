@@ -2,18 +2,21 @@ import { memo, useState } from 'react';
 import VestPicker from './VestPicker';
 import { formatDate, formatLocationLabel, toSuperscript } from '../utils/vestTrackerMath';
 import { formFromScheduleGame } from '../utils/vestSchedulePicker';
-import { vestSwatch } from '../utils/vestPicker';
+import VestChip from './VestChip';
 
 /**
  * The season, game by game. AJ works every game, so each ESPN final shows its result and either
  * the vest he wore or a picker to log it in one step.
  */
-function VestSeasonLog({ rows, games, canLog, onLog, onView, onSignIn, onManual, seasonTitle, loading }) {
+function VestSeasonLog({ rows: allRows, games, canLog, onLog, onView, onSignIn, onManual, seasonTitle, loading, filter, onClearFilter, coffeeByDate }) {
   const [showAll, setShowAll] = useState(false);
   const [picking, setPicking] = useState(null);
-  const logged = rows.filter((row) => row.saved?.outfit).length;
-  const waiting = rows.length - logged;
+  const logged = allRows.filter((row) => row.saved?.outfit).length;
+  const waiting = allRows.length - logged;
+  const rows = filter ? allRows.filter((row) => row.saved?.outfit === filter) : allRows;
   const visible = showAll ? rows : rows.slice(0, 12);
+  // Oldest unlogged first, so a catch-up run walks forward through the season.
+  const queue = allRows.filter((row) => row.event && !row.saved).reverse();
 
   return (
     <section className="vp-section" aria-labelledby="vest-season-log-heading">
@@ -21,9 +24,11 @@ function VestSeasonLog({ rows, games, canLog, onLog, onView, onSignIn, onManual,
         <div>
           <h2 id="vest-season-log-heading">Games worked</h2>
           <p className="vp-section-note">
-            {rows.length
-              ? `${logged} of ${rows.length} logged${waiting ? ` · ${waiting} still need a vest` : ''}. Results from ESPN.`
-              : loading ? 'Loading the schedule…' : `No ${seasonTitle} games played yet.`}
+            {filter
+              ? <>{rows.length} {rows.length === 1 ? 'game' : 'games'} in {filter}. <button type="button" className="vp-text-btn" onClick={onClearFilter}>Show all</button></>
+              : allRows.length
+                ? `${logged} of ${allRows.length} logged${waiting ? ` · ${waiting} still need a vest` : ''}. Results from ESPN.`
+                : loading ? 'Loading the schedule…' : `No ${seasonTitle} games played yet.`}
           </p>
         </div>
         {rows.length > 12 && (
@@ -36,7 +41,7 @@ function VestSeasonLog({ rows, games, canLog, onLog, onView, onSignIn, onManual,
       {rows.length > 0 && (
         <ul className="vp-tickets vsl-list">
           {visible.map((row) => (
-            <SeasonRow key={row.key} row={row} canLog={canLog} onPick={setPicking} onView={onView} onSignIn={onSignIn} />
+            <SeasonRow key={row.key} row={row} canLog={canLog} onPick={setPicking} onView={onView} onSignIn={onSignIn} coffee={coffeeByDate?.[row.date]} />
           ))}
         </ul>
       )}
@@ -46,6 +51,8 @@ function VestSeasonLog({ rows, games, canLog, onLog, onView, onSignIn, onManual,
           row={picking}
           games={games}
           onPick={(vest) => onLog({ ...formFromScheduleGame(picking.event), outfit: vest })}
+          nextRow={queue.find((row) => row.key !== picking.key) || null}
+          onNext={(row) => setPicking(row)}
           onClose={() => setPicking(null)}
         />
       )}
@@ -59,14 +66,14 @@ function VestSeasonLog({ rows, games, canLog, onLog, onView, onSignIn, onManual,
   );
 }
 
-function SeasonRow({ row, canLog, onPick, onView, onSignIn }) {
+function SeasonRow({ row, canLog, onPick, onView, onSignIn, coffee }) {
   const where = formatLocationLabel(row.location, 'full');
   const label = `${where} ${row.opponent}, ${formatDate(row.date)}`;
   const outfit = row.saved?.outfit || '';
 
   let vestCell;
   if (outfit) {
-    vestCell = <span className="vsl-vest"><span className="vsl-dot" style={{ '--swatch': vestSwatch(outfit) }} aria-hidden="true" />{outfit}</span>;
+    vestCell = <VestChip name={outfit} size="sm" showName className="vsl-vest" />;
   } else if (!row.event || row.saved) {
     vestCell = <span className="vsl-missing">No vest logged</span>;
   } else if (!canLog) {
@@ -92,6 +99,8 @@ function SeasonRow({ row, canLog, onPick, onView, onSignIn }) {
         <span className="vp-ticket-meta">
           <span>{formatDate(row.date)}</span>
           {score ? <span className="vsl-score">{score}</span> : null}
+          {row.location === 'N' ? <span className="vsl-tag">Neutral</span> : null}
+          {coffee?.length ? <span className="vsl-coffee" title={coffee.map((stop) => stop.shop).join(', ')}>☕ {coffee[0].shop}{coffee.length > 1 ? ` +${coffee.length - 1}` : ''}</span> : null}
         </span>
       </span>
     </>
