@@ -1,5 +1,9 @@
 # Change notes
 
+## 2026-11-30 — Redrawn vest icons
+
+The garment icons are redrawn as one consistent set, each with its own outline: a button vest with a V-neck and armholes, a zip vest with a stand collar, a quilted puffer, a crew-neck pullover with ribbed trim, a collared polo, and a suit jacket with notched lapels. Each keeps its color from the name, adds a soft highlight, and drops fine detail at small sizes. Dark garments get a lighter rim so they show in dark mode. Garments whose names mention Bucky, Badgers or a W get a plain cream dot on the chest. No team logo is drawn or imitated.
+
 ## 2026-11-30 — Vest redesign: game-day program
 
 The Vest page now reads like a team page in a sports app, with the vests as the players. References came from FotMob, the NBA, Apple Sports, Fixtured, the Premier League, Alta, Whering, WHOOP and Tonal on Mobbin.

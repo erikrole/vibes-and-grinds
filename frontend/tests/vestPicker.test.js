@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { recordAfter, vestRecords, vestShape, vestSwatch } from '../src/utils/vestPicker.js';
+import { recordAfter, vestMark, vestRecords, vestShape, vestSwatch } from '../src/utils/vestPicker.js';
 
 test('swatches follow the color in the vest name', () => {
   assert.equal(vestSwatch('Black Zipup Vest'), '#151214');
@@ -38,4 +38,9 @@ test('the logging stamp shows the record after the new game', () => {
   assert.equal(recordAfter(games, 'Red Vest', 'W'), '3–0 · 3W');
   assert.equal(recordAfter(games, 'New Vest', 'L'), '0–1');
   assert.equal(vestRecords(games)[0].lastWorn, true);
+});
+
+test('only named chest marks receive a badge', () => {
+  for (const name of ['Bucky', 'Black vest with Badgers', 'Block W', 'motion w polo', 'Vintage W', 'W']) assert.ok(vestMark(name));
+  for (const name of [undefined, 'White Vest', 'Black Pullover', 'Black with stripes']) assert.equal(vestMark(name), false);
 });

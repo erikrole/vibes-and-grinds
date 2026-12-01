@@ -2934,9 +2934,12 @@ button.insight-highlight:hover { background: var(--surface-muted); }
 
 /* Vest chips: swatch-colored garment icons */
 .vchip { display: inline-flex; align-items: center; gap: .45rem; min-width: 0; vertical-align: middle; }
-.vchip svg { flex: none; fill: var(--swatch); stroke: color-mix(in srgb, var(--vt-ink) 35%, transparent); stroke-width: 1.2; stroke-linejoin: round; }
-.vchip .vchip-line { fill: none; stroke: color-mix(in srgb, var(--vt-ink) 40%, transparent); stroke-width: 1.2; stroke-linecap: round; }
-.dark .vchip.is-dark svg, .dark .vchip.is-dark .vchip-line { stroke: color-mix(in srgb, var(--vt-ink) 60%, transparent); }
+.vchip svg { flex: none; --fabric-highlight: color-mix(in srgb, var(--swatch) 82%, white); --stitch: color-mix(in srgb, var(--swatch) 42%, #291b16); stroke: var(--stitch); stroke-width: 1; stroke-linejoin: round; }
+.vchip.is-dark svg { --stitch: color-mix(in srgb, var(--swatch) 45%, #e4d9ce); }
+.vchip .vchip-line { fill: none; stroke-linecap: round; }
+.vchip .vchip-fine { opacity: .75; stroke-width: .8; }
+.vchip-button { fill: var(--stitch); stroke: none; }
+.vchip-mark { fill: #fff9ee; stroke: #55483f; stroke-width: .65; }
 .vchip-sm svg { width: 1.15rem; height: 1.15rem; }
 .vchip-md svg { width: 1.6rem; height: 1.6rem; }
 .vchip-lg svg { width: 2.8rem; height: 2.8rem; margin-bottom: .2rem; }

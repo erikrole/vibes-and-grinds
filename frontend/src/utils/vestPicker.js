@@ -18,6 +18,10 @@ export function vestSwatch(name = '') {
   return SWATCHES.find(([pattern]) => pattern.test(lower))?.[1] || '#6f6660';
 }
 
+export function vestMark(name = '') {
+  return /\b(bucky|badgers|w)\b/i.test(name);
+}
+
 /** Garment shape for the chip icon: puffer, zip, pullover, polo, suit, or vest. */
 export function vestShape(name = '') {
   const lower = String(name).toLowerCase();
