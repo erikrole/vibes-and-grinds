@@ -91,7 +91,8 @@ function GameDetail({ game, score, coffee, onEdit }) {
 function OutfitDetail({ outfit, seasonGames, allGames, seasonLabel, scores, onFilter, onCompare }) {
   const [sharing, setSharing] = useState('');
   const name = outfit?.outfit;
-  const history = useMemo(() => (seasonGames || []).filter((entry) => entry.outfit === name && isDone(entry)), [seasonGames, name]);
+  const allTime = seasonLabel === 'All-time';
+  const history = useMemo(() => ((allTime ? allGames : seasonGames) || []).filter((entry) => entry.outfit === name && isDone(entry)), [allTime, allGames, seasonGames, name]);
   const career = useMemo(() => vestRecords(allGames || []).find((record) => record.vest === name), [allGames, name]);
   const seasons = useMemo(() => seasonBreakdown(allGames || [], name), [allGames, name]);
   if (!outfit) return null;
@@ -117,7 +118,7 @@ function OutfitDetail({ outfit, seasonGames, allGames, seasonLabel, scores, onFi
           <strong><Record wins={outfit.wins} losses={outfit.losses} /></strong>
           <small>{outfit.winRatePct}% · {outfit.games} {outfit.games === 1 ? 'game' : 'games'}</small>
         </div>
-        {career && (
+        {career && !allTime && (
           <div>
             <span className="vp-kicker vp-kicker-ink">All-time</span>
             <strong><Record wins={career.wins} losses={career.losses} /></strong>

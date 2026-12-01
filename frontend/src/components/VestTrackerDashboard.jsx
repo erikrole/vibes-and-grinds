@@ -1,16 +1,13 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { vestGames as seedGames } from '../utils/vestTrackerData';
 import { fetchVestGames, syncVestGames, quickVestWrite, fetchVisits, fetchVestSchedule, fetchVestScores } from '../utils/api';
-import { addableScheduleGames, backfillSeasonChoices, buildSeasonRows } from '../utils/vestSchedulePicker';
+import { addableScheduleGames, backfillSeasonChoices, buildSeasonRows, formFromScheduleGame } from '../utils/vestSchedulePicker';
 import VestSeasonLog from './VestSeasonLog';
+import VestHero from './VestHero';
+import VestCloset from './VestCloset';
+import VestPicker from './VestPicker';
 import {
-  buildNetLookup,
-  buildOutfitStats,
   countTrailingStreak,
-  findNetRankForOpponent,
-  formatDate,
-  formatLocationLabel,
-  getQuadrant,
   normalizeNetResponse,
   normalizeTeamName,
 } from '../utils/vestTrackerMath';
@@ -23,18 +20,14 @@ import {
 } from '../utils/vestInsights';
 import {
   currentSeasonEndYear,
-  dominantSeasonLabel,
   seasonChoices,
   seasonEndYear,
-  seasonLabel,
   seasonTitle,
   vestSeasonFromSearch,
 } from '../utils/vestSeason';
 import NetRankingsPage from './NetRankingsPage';
-import VestScoreboard from './VestScoreboard';
-import VestNextGame from './VestNextGame';
 import VestLeaderboard from './VestLeaderboard';
-import VestInsights, { CoffeeTieIn } from './VestInsights';
+import VestInsights, { CoffeeTieIn, SeasonRibbon } from './VestInsights';
 import VestCompare from './VestExtras';
 import VestPlaques from './VestPlaques';
 import VestChip from './VestChip';
@@ -51,10 +44,13 @@ const NET_RANKINGS_URL = import.meta.env.VITE_NET_RANKINGS_URL || '';
 const NET_FETCH_PATHS = ['/api/vest/net-rankings', '/api/vest/net'];
 
 const TABS = [
-  { value: 'dashboard', label: 'Dashboard' },
-  { value: 'game-stats', label: 'Game Stats' },
-  { value: 'rankings', label: 'NET Rankings' },
+  { value: 'games', label: 'Games' },
+  { value: 'closet', label: 'Closet' },
+  { value: 'stats', label: 'Stats' },
+  { value: 'box', label: 'Box scores' },
+  { value: 'net', label: 'NET' },
 ];
+const TAB_VALUES = new Set(TABS.map((tab) => tab.value));
 
 const loadGames = () => {
   try {
@@ -80,7 +76,17 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
   const [editingGame, setEditingGame] = useState(null);
   const [viewingGame, setViewingGame] = useState(null);
   const [viewingOutfit, setViewingOutfit] = useState(null);
-  const [vestTab, setVestTab] = useState('dashboard');
+  const [vestTab, setVestTabState] = useState(() => {
+    const tab = new URLSearchParams(window.location.search).get('vestTab');
+    return TAB_VALUES.has(tab) ? tab : 'games';
+  });
+  const setVestTab = (tab) => {
+    setVestTabState(tab);
+    const params = new URLSearchParams(window.location.search);
+    if (tab === 'games') params.delete('vestTab'); else params.set('vestTab', tab);
+    window.history.replaceState(null, '', `${window.location.pathname}?${params}${window.location.hash}`);
+  };
+  const [picking, setPicking] = useState(null);
   const [syncReady, setSyncReady] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [vestSeason, setVestSeason] = useState(() => vestSeasonFromSearch(window.location.search));
@@ -185,7 +191,6 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
     return () => { cancelled = true; };
   }, [vestSeason]);
 
-  const netLookup = useMemo(() => buildNetLookup(netRankings), [netRankings]);
 
   const sortedGames = useMemo(
     () => [...games].sort((a, b) => (a.date || '').localeCompare(b.date || '')),
@@ -233,83 +238,25 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
   );
 
 
-  // Filtered scoreboard summary.
-  const summary = useMemo(() => {
-    const source = selectedOutfit
-      ? completedGames.filter((g) => g.outfit === selectedOutfit)
-      : completedGames;
-    const wins = source.filter((g) => g.result === 'W').length;
-    return { wins, losses: source.length - wins };
-  }, [completedGames, selectedOutfit]);
 
-  const streak = useMemo(
-    () => countTrailingStreak(
-      (selectedOutfit
-        ? completedGames.filter((g) => g.outfit === selectedOutfit)
-        : completedGames
-      ).map((g) => g.result)
-    ),
-    [completedGames, selectedOutfit]
-  );
 
-  // Secondary scoreboard pills — only when not filtered.
-  const scoreboardSecondary = useMemo(() => {
-    if (selectedOutfit) return [];
-    const road = completedGames.filter((g) => g.location === '@');
-    const roadW = road.filter((g) => g.result === 'W').length;
-    const neutral = completedGames.filter((g) => g.location === 'N');
-    const neutralW = neutral.filter((g) => g.result === 'W').length;
-    const ot = completedGames.filter((g) => g.overtime);
-    const otW = ot.filter((g) => g.result === 'W').length;
 
-    const home = completedGames.filter((g) => (g.location || 'vs') === 'vs');
-    const homeW = home.filter((g) => g.result === 'W').length;
-    const pills = [];
-    if (home.length) pills.push({ label: 'Home', wins: homeW, losses: home.length - homeW });
-    if (road.length) pills.push({ label: 'Road', wins: roadW, losses: road.length - roadW });
-    if (neutral.length) pills.push({ label: 'Neutral', wins: neutralW, losses: neutral.length - neutralW });
-    if (ot.length) pills.push({ label: 'OT', wins: otW, losses: ot.length - otW });
-
-    if (netStatus === 'loaded') {
-      const q1q2 = completedGames.filter((g) => {
-        const q = getQuadrant(g.location, findNetRankForOpponent(netLookup, g.opponent));
-        return q === 1 || q === 2;
-      });
-      const q1q2W = q1q2.filter((g) => g.result === 'W').length;
-      if (q1q2.length) pills.push({ label: 'Q1+Q2', wins: q1q2W, losses: q1q2.length - q1q2W });
-    }
-    return pills;
-  }, [completedGames, selectedOutfit, netLookup, netStatus]);
-
-  // Per-outfit stats with smoothing + WoE.
-  const outfitStats = useMemo(
-    () => buildOutfitStats({
-      completedGames,
-      netLookup,
-      teamWins,
-      teamGames: completedGames.length,
-    }),
-    [completedGames, netLookup, teamWins]
-  );
-
-  const mostWorn = useMemo(() => [...outfitStats].sort((a, b) => b.games - a.games)[0], [outfitStats]);
 
   const plaques = useMemo(() => buildPlaques(completedGames, scoreGames, outfitBriefs), [completedGames, scoreGames, outfitBriefs]);
   const [comparePick, setComparePick] = useState(null);
   const compareRef = useRef(null);
   const openCompare = (vest) => {
+    setVestTab('stats');
     setComparePick({ vest, at: Date.now() });
     requestAnimationFrame(() => compareRef.current?.scrollIntoView({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }));
   };
-  const viewVest = (name) => { const brief = outfitBriefs.find((entry) => entry.outfit === name); if (brief) setViewingOutfit(brief); };
+  const careerBriefs = useMemo(() => buildOutfitBriefs(games, []), [games]);
+  const viewVest = (name) => {
+    const brief = outfitBriefs.find((entry) => entry.outfit === name) || careerBriefs.find((entry) => entry.outfit === name);
+    if (brief) setViewingOutfit(brief);
+  };
 
   const seasonEndYearNow = currentSeasonEndYear();
-  const preseason = vestSeason === seasonEndYearNow && completedGames.length === 0;
-  const recordSeason = dominantSeasonLabel(completedGames) || seasonLabel(vestSeason);
-  const priorSeason = useMemo(() => {
-    const years = sortedGames.map((game) => seasonEndYear(game.date)).filter((year) => year && year !== vestSeason);
-    return years.length ? Math.max(...years) : null;
-  }, [sortedGames, vestSeason]);
 
 
   // Next game scouting report.
@@ -324,6 +271,22 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
     [scheduleEvents, games]
   );
   const seasonRows = useMemo(() => buildSeasonRows(scheduleEvents, seasonSortedGames), [scheduleEvents, seasonSortedGames]);
+  // AJ works every game, so the header record counts every final, logged or not.
+  const heroStats = useMemo(() => {
+    const filtered = selectedOutfit ? seasonRows.filter((row) => row.saved?.outfit === selectedOutfit) : seasonRows;
+    const tally = (rows) => { const wins = rows.filter((row) => row.result === 'W').length; return { wins, losses: rows.length - wins }; };
+    const record = tally(filtered);
+    const splits = [['Home', 'vs'], ['Road', '@'], ['Neutral', 'N']]
+      .map(([label, location]) => ({ label, ...tally(filtered.filter((row) => (row.location || 'vs') === location)) }))
+      .filter((split) => split.wins + split.losses > 0);
+    const oldestFirst = [...filtered].reverse().map((row) => row.result);
+    return { record, splits, streak: countTrailingStreak(oldestFirst) };
+  }, [seasonRows, selectedOutfit]);
+  const nextTip = useMemo(() => {
+    const today = getTodayDateString();
+    return scheduleEvents.find((event) => !event.result && event.date >= today) || null;
+  }, [scheduleEvents]);
+  const pickQueue = useMemo(() => seasonRows.filter((row) => row.event && !row.saved).reverse(), [seasonRows]);
   const pickerSeasons = useMemo(
     () => backfillSeasonChoices(seasonOptions, currentSeasonEndYear()),
     [seasonOptions]
@@ -339,26 +302,6 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
     upcomingGame?.outfit && upcomingGame?.date && upcomingGame.date <= todayStr && !upcomingGame.espn_event_id
   );
 
-  const scoutingReport = useMemo(() => {
-    // Only a game AJ has saved counts; the ESPN schedule is just the source for logging.
-    const upcoming = upcomingGame;
-    if (!upcoming) return null;
-    const useNet = upcoming.source !== 'espn' || completedGames.length > 0;
-    const rank = useNet ? findNetRankForOpponent(netLookup, upcoming.opponent) : null;
-    const quadrant = useNet ? getQuadrant(upcoming.location || 'vs', rank) : null;
-    const vsOpponent = completedGames.filter(
-      (g) => g.opponent.toLowerCase() === upcoming.opponent.toLowerCase()
-    );
-    const vsWins = vsOpponent.filter((g) => g.result === 'W').length;
-    return {
-      opponent: upcoming.opponent,
-      location: upcoming.location || 'vs',
-      date: upcoming.date,
-      netRank: Number.isFinite(rank) ? rank : null,
-      quadrant,
-      allTimeRecord: vsOpponent.length ? { wins: vsWins, losses: vsOpponent.length - vsWins } : null,
-    };
-  }, [upcomingGame, netLookup, completedGames]);
 
 
   useEffect(() => {
@@ -443,60 +386,28 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
       .catch(() => {});
   }, [canAdd, syncReady, games, showToast]);
 
-  // ── Tab routing for the sub-pages ──
-  if (vestTab === 'rankings') {
-    return (
-      <main id="vest-dashboard" className="vest-tracker vp-wrap py-6 sm:py-8">
-        <VestPageHero preseason={preseason} endYear={seasonEndYearNow} priorLabel={priorSeason ? seasonTitle(priorSeason) : ''} recordSeason={recordSeason} vestSeason={vestSeason} seasonOptions={seasonOptions} onSeason={setVestSeason} />
-        <TabBar value={vestTab} onChange={setVestTab} />
-        <NetRankingsPage
-          netRankings={netRankings}
-          netStatus={netStatus}
-          seasonTitle={seasonTitle(vestSeason)}
-        />
-      </main>
-    );
-  }
-
-  if (vestTab === 'game-stats') {
-    return (
-      <main id="vest-dashboard" className="vest-tracker vp-wrap py-6 sm:py-8">
-        <VestPageHero preseason={preseason} endYear={seasonEndYearNow} priorLabel={priorSeason ? seasonTitle(priorSeason) : ''} recordSeason={recordSeason} vestSeason={vestSeason} seasonOptions={seasonOptions} onSeason={setVestSeason} />
-        <TabBar value={vestTab} onChange={setVestTab} />
-        <Suspense fallback={<LoadingPanel />}>
-          <GameStatsPanel games={seasonSortedGames} season={vestSeason} />
-        </Suspense>
-      </main>
-    );
-  }
+  const canLog = canAdd && syncReady;
+  const logRow = (row) => setPicking(row);
 
   return (
     <main id="vest-dashboard" className="vest-tracker vp-wrap py-6 sm:py-8">
-      <VestPageHero preseason={preseason} endYear={seasonEndYearNow} priorLabel={priorSeason ? seasonTitle(priorSeason) : ''} recordSeason={recordSeason} vestSeason={vestSeason} seasonOptions={seasonOptions} onSeason={setVestSeason}>
-        {completedGames.length > 0 && <VestScoreboard
-          wins={summary.wins}
-          losses={summary.losses}
-          streak={streak}
-          secondary={scoreboardSecondary}
-          filterLabel={selectedOutfit}
-          onClearFilter={() => setSelectedOutfit(null)}
-          identity={{ team: 'Wisconsin Badgers', season: recordSeason, who: "AJ's pick" }}
-          status={
-            scoutingReport
-              ? {
-                  kind: 'next',
-                  label: `${formatLocationLabel(scoutingReport.location, 'full')} ${scoutingReport.opponent}`,
-                  date: scoutingReport.date ? formatDate(scoutingReport.date) : null,
-                }
-              : preseason
-                ? { kind: 'archive' }
-                : { kind: 'final' }
-          }
-        />}
-      </VestPageHero>
+      <VestHero
+        season={vestSeason}
+        seasonOptions={seasonOptions}
+        onSeason={setVestSeason}
+        record={heroStats.record}
+        splits={heroStats.splits}
+        streak={heroStats.streak}
+        filter={selectedOutfit}
+        onClearFilter={() => setSelectedOutfit(null)}
+        lastGame={selectedOutfit ? null : seasonRows[0] || null}
+        nextGame={vestSeason === seasonEndYearNow ? nextTip : null}
+        canLog={canLog}
+        onLog={logRow}
+        onView={setViewingGame}
+        onSignIn={onSignIn}
+      />
       <TabBar value={vestTab} onChange={setVestTab} />
-
-      <ClosetRail briefs={outfitBriefs} total={{ wins: teamWins, losses: teamLosses }} selected={selectedOutfit} onSelect={setSelectedOutfit} />
 
       {saveError && <p role="alert" className="vp-tip">{saveError}</p>}
       {syncReady && <VestGameForm
@@ -517,72 +428,84 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
         manualRequest={manualRequest}
       />}
 
-      <VestSeasonLog
-        rows={seasonRows}
-        games={games}
-        canLog={canAdd && syncReady}
-        onLog={(payload) => quickWrite({ add: payload }, `${payload.outfit} logged.`)}
-        onView={setViewingGame}
-        onSignIn={onSignIn}
-        onManual={() => setManualRequest((count) => count + 1)}
-        seasonTitle={seasonTitle(vestSeason)}
-        loading={scheduleLoading}
-        filter={selectedOutfit}
-        onClearFilter={() => setSelectedOutfit(null)}
-        coffeeByDate={coffeeBrief?.byDate}
-      />
-
-      {scoutingReport && <VestNextGame scoutingReport={scoutingReport} mostWorn={completedGames.length ? mostWorn : null} />}
-
-      <VestInsights
-        games={completedGames}
-        briefs={outfitBriefs}
-        highlight={selectedOutfit}
-        onViewGame={setViewingGame}
-        lucky={selectedOutfit ? null : lucky}
-        halftime={selectedOutfit ? null : halftime}
-        coffeeTieIn={completedGames.length > 0 ? (
-          <CoffeeTieIn
-            coffee={coffeeBrief}
-            status={coffeeStatus}
-            hasGames
-            outfitFiltered={Boolean(selectedOutfit)}
+      {vestTab === 'games' && (
+        <>
+          <ClosetRail briefs={outfitBriefs} total={{ wins: seasonRows.filter((row) => row.result === 'W').length, losses: seasonRows.filter((row) => row.result === 'L').length }} selected={selectedOutfit} onSelect={setSelectedOutfit} />
+          {canAdd && syncReady && upcomingGame && (
+            showPostGame ? (
+              <VestPostGame game={upcomingGame} onLogResult={handleLogResult} />
+            ) : (
+              <VestLockInPick
+                upcomingGame={upcomingGame}
+                existingOutfits={existingOutfits}
+                onUpdate={(id, patch) => quickWrite({ log: { id, outfit: patch.outfit, result: '' } }, 'Outfit saved.')}
+              />
+            )
+          )}
+          <SeasonRibbon games={completedGames} highlight={selectedOutfit} onViewGame={setViewingGame} />
+          <VestSeasonLog
+            rows={seasonRows}
+            canLog={canLog}
+            onPick={logRow}
+            onView={setViewingGame}
+            onSignIn={onSignIn}
+            onManual={() => setManualRequest((count) => count + 1)}
+            seasonTitle={seasonTitle(vestSeason)}
+            loading={scheduleLoading}
+            filter={selectedOutfit}
+            onClearFilter={() => setSelectedOutfit(null)}
+            coffeeByDate={coffeeBrief?.byDate}
           />
-        ) : null}
-      />
+        </>
+      )}
 
+      {vestTab === 'closet' && (
+        <VestCloset allGames={games} seasonBriefs={outfitBriefs} seasonLabel={seasonTitle(vestSeason)} onView={viewVest} />
+      )}
 
-      <VestPlaques plaques={plaques} onViewGame={setViewingGame} onViewVest={viewVest} />
-
-      {completedGames.length > 0 && <NetDegradedBanner netStatus={netStatus} seasonTitle={seasonTitle(seasonEndYearNow)} />}
-
-      {canAdd && syncReady && upcomingGame && (
-        showPostGame ? (
-          <VestPostGame
-            game={upcomingGame}
-            onLogResult={handleLogResult}
-          />
+      {vestTab === 'stats' && (
+        completedGames.length === 0 ? (
+          <p className="vp-note">Stats build once a {seasonTitle(vestSeason)} game has a vest logged.</p>
         ) : (
-          <VestLockInPick
-            upcomingGame={upcomingGame}
-            existingOutfits={existingOutfits}
-            onUpdate={(id, patch) => quickWrite({ log: { id, outfit: patch.outfit, result: '' } }, 'Outfit saved.')}
-          />
+          <>
+            <VestPlaques plaques={plaques} onViewGame={setViewingGame} onViewVest={viewVest} />
+            <VestInsights
+              games={completedGames}
+              briefs={outfitBriefs}
+              highlight={selectedOutfit}
+              onViewGame={setViewingGame}
+              lucky={lucky}
+              halftime={halftime}
+              coffeeTieIn={<CoffeeTieIn coffee={coffeeBrief} status={coffeeStatus} hasGames outfitFiltered={false} />}
+            />
+            <VestCompare ref={compareRef} briefs={outfitBriefs} games={completedGames} scores={scoreGames} pick={comparePick} />
+            <VestLeaderboard briefs={outfitBriefs} selectedOutfit={selectedOutfit} onViewOutfit={setViewingOutfit} />
+            <NetDegradedBanner netStatus={netStatus} seasonTitle={seasonTitle(seasonEndYearNow)} />
+            {netStatus === 'loaded' && <NetStatusFooter netStatus={netStatus} count={netRankings.length} />}
+          </>
         )
       )}
 
-
-      {outfitBriefs.length > 0 && <VestLeaderboard
-        briefs={selectedOutfit ? outfitBriefs.filter((brief) => brief.outfit === selectedOutfit) : outfitBriefs}
-        selectedOutfit={selectedOutfit}
-        onViewOutfit={setViewingOutfit}
-      />}
-
-      {netStatus === 'loaded' && (
-        <NetStatusFooter netStatus={netStatus} count={netRankings.length} />
+      {vestTab === 'box' && (
+        <Suspense fallback={<LoadingPanel />}>
+          <GameStatsPanel games={seasonSortedGames} season={vestSeason} />
+        </Suspense>
       )}
 
-      <VestCompare ref={compareRef} briefs={outfitBriefs} games={completedGames} scores={scoreGames} pick={comparePick} />
+      {vestTab === 'net' && (
+        <NetRankingsPage netRankings={netRankings} netStatus={netStatus} seasonTitle={seasonTitle(vestSeason)} />
+      )}
+
+      {picking && (
+        <VestPicker
+          row={picking}
+          games={games}
+          nextRow={pickQueue.find((row) => row.key !== picking.key) || null}
+          onNext={setPicking}
+          onPick={(vest) => quickWrite({ add: { ...formFromScheduleGame(picking.event), outfit: vest } }, `${vest} logged.`)}
+          onClose={() => setPicking(null)}
+        />
+      )}
 
       {(viewingGame || viewingOutfit) && (
         <VestDetailModal
@@ -592,14 +515,13 @@ export default function VestTrackerDashboard({ showToast, canEdit = false, canAd
           allGames={games}
           scores={scoreGames}
           coffeeByDate={coffeeBrief?.byDate}
-          seasonLabel={seasonTitle(vestSeason)}
+          seasonLabel={outfitBriefs.includes(viewingOutfit) ? seasonTitle(vestSeason) : 'All-time'}
           onClose={() => { setViewingGame(null); setViewingOutfit(null); }}
           onEditGame={canEdit && syncReady ? setEditingGame : undefined}
-          onFilterOutfit={setSelectedOutfit}
+          onFilterOutfit={(name) => { setSelectedOutfit(name); setVestTab('games'); }}
           onCompare={outfitBriefs.length >= 2 ? openCompare : undefined}
         />
       )}
-
     </main>
   );
 }
@@ -631,33 +553,6 @@ function NetDegradedBanner({ netStatus, seasonTitle: title }) {
       ? `The ${title} NET is not out yet. Rankings usually arrive early in the new year.`
       : 'NET rankings are offline. Saved results and vest records are still here.';
   return <p className="vp-note">{detail}</p>;
-}
-
-function VestPageHero({ preseason, endYear, priorLabel, vestSeason, seasonOptions, onSeason, children }) {
-  return (
-    <section className="vp-cover">
-      <div className="vp-cover-top">
-        <div>
-          <p className="vp-kicker vp-kicker-ink">Vest tracker</p>
-          <h2 id={preseason ? 'vest-preseason-heading' : 'vest-page-heading'} className="vp-display vp-cover-title">
-            {seasonTitle(preseason ? endYear : vestSeason)}
-          </h2>
-          {preseason && (
-            <p className="vp-lede">
-              No vests logged yet. Log the vest for each game below and the stats build from there.{priorLabel ? ` ${priorLabel} is in the season menu.` : ''}
-            </p>
-          )}
-        </div>
-        <label className="vp-season">
-          <span className="vp-kicker vp-kicker-ink">Season</span>
-          <select aria-label="Season" value={vestSeason} onChange={(event) => onSeason(Number(event.target.value))}>
-            {seasonOptions.map((year) => <option key={year} value={year}>{seasonTitle(year)}</option>)}
-          </select>
-        </label>
-      </div>
-      {children}
-    </section>
-  );
 }
 
 function TabBar({ value, onChange }) {

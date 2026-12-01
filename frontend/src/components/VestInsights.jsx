@@ -23,7 +23,6 @@ function VestInsights({ games, briefs, lucky, halftime, highlight = null, onView
   const [marginSort, setMarginSort] = useState('games');
   const done = (games || []).filter((game) => game.result === 'W' || game.result === 'L');
   if (!done.length) return null;
-  const wins = done.filter((game) => game.result === 'W').length;
   const withMargin = (briefs || []).filter((brief) => brief.margin);
   const scale = Math.max(1, ...withMargin.map((brief) => Math.abs(brief.margin.avg)));
   const marginRows = [...withMargin].sort((a, b) => marginSort === 'margin'
@@ -32,27 +31,6 @@ function VestInsights({ games, briefs, lucky, halftime, highlight = null, onView
 
   return (
     <div className="vp-insights">
-      <section className="vp-section" aria-labelledby="vest-strip-heading">
-        <div className="vp-section-head">
-          <h2 id="vest-strip-heading">Season line</h2>
-          <p className="vp-section-note">Oldest first. {wins}–{done.length - wins}. The bar under each game is the vest.{highlight ? ` ${highlight} games are lit.` : ''}</p>
-        </div>
-        <ol className="vp-ribbon" aria-label={`Season results, oldest first: ${wins} wins and ${done.length - wins} losses.`}>
-          {done.map((game) => {
-            const label = `${game.result === 'W' ? 'Win' : 'Loss'}, ${formatLocationLabel(game.location, 'full')} ${game.opponent}, ${formatDate(game.date) || game.date}${game.outfit ? `, ${game.outfit}` : ''}`;
-            const dim = highlight && game.outfit !== highlight;
-            return (
-              <li key={game.id} className={dim ? 'is-dim' : ''}>
-                <button type="button" title={label} aria-label={label} onClick={onViewGame ? () => onViewGame(game) : undefined} disabled={!onViewGame}>
-                  <span className={`vp-ribbon-result ${game.result === 'W' ? 'is-w' : 'is-l'}`}>{game.result}</span>
-                  <span className="vp-ribbon-vest" style={{ '--swatch': game.outfit ? vestSwatch(game.outfit) : 'transparent' }} />
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-
       {coffeeTieIn}
 
       {lucky && (
@@ -117,6 +95,35 @@ function VestInsights({ games, briefs, lucky, halftime, highlight = null, onView
       )}
 
     </div>
+  );
+}
+
+/** Season form guide: one round result marker per game, oldest first, with the vest's color underneath. */
+export function SeasonRibbon({ games, highlight = null, onViewGame }) {
+  const done = (games || []).filter((game) => game.result === 'W' || game.result === 'L');
+  if (!done.length) return null;
+  const wins = done.filter((game) => game.result === 'W').length;
+  return (
+    <section className="vp-section" aria-labelledby="vest-strip-heading">
+        <div className="vp-section-head">
+          <h2 id="vest-strip-heading">Form guide</h2>
+          <p className="vp-section-note">Oldest first. {wins}–{done.length - wins}. The bar under each game is the vest.{highlight ? ` ${highlight} games are lit.` : ''}</p>
+        </div>
+        <ol className="vp-ribbon" aria-label={`Season results, oldest first: ${wins} wins and ${done.length - wins} losses.`}>
+          {done.map((game) => {
+            const label = `${game.result === 'W' ? 'Win' : 'Loss'}, ${formatLocationLabel(game.location, 'full')} ${game.opponent}, ${formatDate(game.date) || game.date}${game.outfit ? `, ${game.outfit}` : ''}`;
+            const dim = highlight && game.outfit !== highlight;
+            return (
+              <li key={game.id} className={dim ? 'is-dim' : ''}>
+                <button type="button" title={label} aria-label={label} onClick={onViewGame ? () => onViewGame(game) : undefined} disabled={!onViewGame}>
+                  <span className={`vp-ribbon-result ${game.result === 'W' ? 'is-w' : 'is-l'}`}>{game.result}</span>
+                  <span className="vp-ribbon-vest" style={{ '--swatch': game.outfit ? vestSwatch(game.outfit) : 'transparent' }} />
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
   );
 }
 

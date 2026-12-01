@@ -1,5 +1,16 @@
 # Change notes
 
+## 2026-11-30 — Vest redesign: game-day program
+
+The Vest page now reads like a team page in a sports app, with the vests as the players. References came from FotMob, the NBA, Apple Sports, Fixtured, the Premier League, Alta, Whering, WHOOP and Tonal on Mobbin.
+
+- **Header band.** The season record sits in a Wisconsin red band joined to the masthead, with Home, Road and Neutral records and a streak. Because AJ works every game, the record counts every ESPN final, logged or not. A last-game card shows the final as large split numerals with the vest AJ wore, or a Log vest button. A "Next tip" line shows the next game on the schedule. On wide screens the card sits beside the record.
+- **Tabs.** Games, Closet, Stats, Box scores and NET replace the long single scroll. The open tab is kept in the URL.
+- **Games.** Results are listed with the date in a column on the left, the opponent, a round W/L marker and the final score, and the vest (or + Log vest) underneath. The vest filter bar and the form guide sit above the list.
+- **Closet.** A grid of every vest worn, filterable by Vests, Suits and Tops. Each tile shows this season's record, the all-time record, the last five results and a Best record or Most worn badge. Tapping a vest opens its popup, with an all-time view for vests not worn this season.
+- **Stats.** Highlights, coffee days, the margin chart, halftime splits, the vest comparison and vest records.
+- Round W/L markers are used for results throughout. The old scoreboard and next-game card were removed.
+
 ## 2026-11-30 — Vest design pass: chips, filter, highlights, comparison, share card
 
 - **Vest chips.** Each vest now has a small garment icon (vest, zip-up, puffer, pullover, polo or suit) in a color taken from its name. The chip appears in the game list, picker, filter, charts, records and popups. Pink, light gray and dark gray now get their own colors, and black chips get an outline so they show in dark mode.
