@@ -6,6 +6,10 @@
 
 - Immutable CDN photo variants, responsive card thumbnails, and optional browser-generated WebP uploads with original-image fallback and preserved recropping sources.
 
+## November 30, 2026 — Vest season log, picker, and design pass
+
+Shipped `48367e1` (season log and vest picker, deployed directly to https://a5a4800e.vibes-and-grinds.pages.dev after Cloudflare's Functions publishing failed for git builds) and `ddc2155` (design pass, https://ea3ed202.vibes-and-grinds.pages.dev, CI run `46546357302`). Checks: 85 frontend tests, 38 backend tests, the build, and syntax checks. Live checks with no writes: 42 games at revision 8, and guest `POST`/`PUT` return 401. Local browser review used a scratch copy of the production games, at desktop and iPhone SE widths in light and dark mode. Still open: optional vest photo uploads, which need approval for a new table and storage path; and an "All seasons" option in the season menu.
+
 ## November 30, 2026 — Vest games from ESPN finals
 
 Shipped from `a8b0c1fdceac73da1cc1b0f7dea8a50f951e1f49` to https://ab098200.vibes-and-grinds.pages.dev and https://coffee.erikrole.com (git-built Pages production on `main`). Hosted CI run `46533793144` passed. Checks: 77 frontend tests, 38 backend tests, the build, and the required syntax checks. Live checks with no writes: 35 games at revision 1, the same as before the release. Guest `POST` and `PUT` to `/api/vest/games` return 401. The new schedule fields and add-sheet UI are being served. Local browser review covered contributor schedule and hand-entry adds, owner add/edit/delete in the same tab, iPhone SE width, and dark mode. Contributor adds have not been run live, because that needs AJ's key and would create a production game.
