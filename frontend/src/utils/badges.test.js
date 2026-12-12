@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { badgesByCategory, computeBadges, detectNewBadges } from './badges';
+import { computeBadges, detectNewBadges } from './badges';
 
 function visit(overrides = {}) {
   return {
@@ -42,8 +42,7 @@ describe('computeBadges', () => {
     expect(byId['high-standards'].currentValue).toBe(15.8);
     expect(byId['high-standards'].tier).toBe('Gold');
 
-    const groups = badgesByCategory(badges);
-    expect(groups.Streaks.map((badge) => badge.id)).toEqual(['on-fire', 'gold-standard']);
+    expect(badges.filter((badge) => badge.category === 'Streaks').map((badge) => badge.id)).toEqual(['on-fire', 'gold-standard']);
   });
 
   it('notices only badges that moved up a tier', () => {
