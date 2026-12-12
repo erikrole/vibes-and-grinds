@@ -1,17 +1,21 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import ErrorBoundary from './components/ErrorBoundary';
 import FormModal from './components/FormModal';
-import KeyboardShortcutsModal from './components/KeyboardShortcutsModal';
-import OwnerPanel from './components/OwnerPanel';
+import Loader from './components/Loader';
 import { APP_MODES, isVestHostname, resolveAppMode } from './constants/appModes';
 import useDarkMode from './hooks/useDarkMode';
 import useJournalRoute from './hooks/useJournalRoute';
 import usePublishedVisits from './hooks/usePublishedVisits';
 import useToast from './hooks/useToast';
 import CoffeeJournalShell from './shells/CoffeeJournalShell';
-import VestShell from './shells/VestShell';
 import { ownerRequest } from './utils/api';
+
+// Dialogs and the Vest screen stay out of the entry chunk until they are opened.
+const KeyboardShortcutsModal = lazy(() => import('./components/KeyboardShortcutsModal'));
+const OwnerPanel = lazy(() => import('./components/OwnerPanel'));
+const loadVestShell = () => import('./shells/VestShell');
+const VestShell = lazy(loadVestShell);
 
 const isVestDomain = isVestHostname();
 
@@ -71,8 +75,13 @@ export default function App() {
       window.scrollTo(0, 0);
     };
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (document.startViewTransition && !reduced) document.startViewTransition(() => flushSync(go));
-    else go();
+    const run = () => {
+      if (document.startViewTransition && !reduced) document.startViewTransition(() => flushSync(go));
+      else go();
+    };
+    // Fetch the Vest screen first so the transition lands on it, not on a loader.
+    if (target === APP_MODES.VEST) loadVestShell().then(run, run);
+    else run();
   };
 
   const chrome = {
@@ -91,7 +100,9 @@ export default function App() {
   return (
     <ErrorBoundary>
       {appMode === APP_MODES.VEST ? (
-        <VestShell {...chrome} />
+        <Suspense fallback={<Loader />}>
+          <VestShell {...chrome} />
+        </Suspense>
       ) : (
         <CoffeeJournalShell
           {...chrome}
@@ -111,6 +122,7 @@ export default function App() {
 
       {toastBag.toast && (
         <div
+          role={toastBag.toast.type === 'error' ? 'alert' : 'status'}
           className={`app-toast fixed right-4 z-[1004] ${toastBag.exiting ? 'animate-toast-out' : 'animate-toast-in'}`}
           onClick={() => {
             if (toastBag.toast.onUndo) {
@@ -133,11 +145,13 @@ export default function App() {
       )}
 
       {showShortcuts && (
-        <KeyboardShortcutsModal onClose={() => setShowShortcuts(false)} />
+        <Suspense fallback={null}>
+          <KeyboardShortcutsModal onClose={() => setShowShortcuts(false)} />
+        </Suspense>
       )}
 
       {showOwner && <FormModal topmost title={owner ? 'Manage journal' : contributor ? 'Signed in' : 'Sign in'} onClose={() => setShowOwner(false)}>
-        <OwnerPanel owner={owner} contributor={contributor} onSignedIn={(session) => { setOwner(Boolean(session?.owner)); setContributor(Boolean(session?.contributor)); setShowOwner(false); toastBag.show('Signed in.'); }} onSignedOut={() => { setOwner(false); setContributor(false); setShowOwner(false); }} onRestored={(visit) => { journal.setVisits((items) => [visit, ...items]); toastBag.show('Visit restored.'); }} />
+        <Suspense fallback={null}><OwnerPanel owner={owner} contributor={contributor} onSignedIn={(session) => { setOwner(Boolean(session?.owner)); setContributor(Boolean(session?.contributor)); setShowOwner(false); toastBag.show('Signed in.'); }} onSignedOut={() => { setOwner(false); setContributor(false); setShowOwner(false); }} onRestored={(visit) => { journal.setVisits((items) => [visit, ...items]); toastBag.show('Visit restored.'); }} /></Suspense>
       </FormModal>}
     </ErrorBoundary>
   );
