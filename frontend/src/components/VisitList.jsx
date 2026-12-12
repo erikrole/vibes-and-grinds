@@ -1,3 +1,4 @@
+import useEntrance from '../hooks/useEntrance';
 import VisitCard from './VisitCard';
 import { getShopRepeatKey } from '../utils/repeats';
 
@@ -13,6 +14,7 @@ export default function VisitList({
   hasActiveFilters = false,
   shopVisitCounts = {},
 }) {
+  const entering = useEntrance();
   if (loading) {
     return (
       <div className="space-y-4" role="status" aria-live="polite">
@@ -69,7 +71,7 @@ export default function VisitList({
   }
 
   return (
-    <div id="journal-stops" className="space-y-4" aria-labelledby="journal-stops-heading">
+    <div id="journal-stops" className={`space-y-4 ${entering}`} aria-labelledby="journal-stops-heading">
       {visits.map((visit) => (
           <VisitCard
             key={visit.id}

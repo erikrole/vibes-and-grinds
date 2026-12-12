@@ -1,5 +1,6 @@
 import { memo, useState } from 'react';
 import { formatLocationLabel, toSuperscript } from '../utils/vestTrackerMath';
+import useEntrance from '../hooks/useEntrance';
 import VestChip from './VestChip';
 
 const WEEKDAY = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' });
@@ -16,6 +17,7 @@ const dateParts = (iso) => {
  */
 function VestSeasonLog({ rows: allRows, canLog, onPick, onView, onSignIn, onManual, seasonTitle, loading, filter, onClearFilter, coffeeByDate }) {
   const [showAll, setShowAll] = useState(false);
+  const entering = useEntrance();
   const logged = allRows.filter((row) => row.saved?.outfit).length;
   const waiting = allRows.length - logged;
   const rows = filter ? allRows.filter((row) => row.saved?.outfit === filter) : allRows;
@@ -42,7 +44,7 @@ function VestSeasonLog({ rows: allRows, canLog, onPick, onView, onSignIn, onManu
       </div>
 
       {rows.length > 0 && (
-        <ul className="vg-list">
+        <ul className={`vg-list ${entering}`}>
           {visible.map((row) => (
             <GameRow key={row.key} row={row} canLog={canLog} onPick={onPick} onView={onView} onSignIn={onSignIn} coffee={coffeeByDate?.[row.date]} />
           ))}

@@ -470,6 +470,7 @@
     color: var(--text-primary);
     font-weight: 600;
   }
+  .tab-edge[aria-pressed="true"]::after,
   .tab-edge.active::after {
     content: '';
     position: absolute;
@@ -3191,6 +3192,7 @@ input, textarea { caret-color: var(--accent); }
 }
 
 /* One sliding underline for every tab strip. */
+.tab-track .tab-edge::after { display: none; }
 .tab-track { position: relative; }
 .tab-ink { position: absolute; left: 0; bottom: -1px; width: var(--ink-w, 0); height: var(--ink-h, 2px); border-radius: var(--radius-pill); background: var(--accent); transform: translateX(var(--ink-x, 0)); opacity: 0; pointer-events: none; }
 .tab-track[data-inked] .tab-ink { opacity: 1; transition: transform var(--dur-base) var(--ease-out), width var(--dur-base) var(--ease-out); }
@@ -3199,12 +3201,12 @@ input, textarea { caret-color: var(--accent); }
 /* Arrival: the heading settles, then the first rows follow. */
 @keyframes rise { from { opacity: 0; transform: translateY(.6rem); } to { opacity: 1; transform: none; } }
 .vh { animation: rise var(--dur-slow) var(--ease-out) both; }
-#journal-stops > :nth-child(-n+6), .vg-list > :nth-child(-n+6) { animation: rise var(--dur-slow) var(--ease-out) both; }
-#journal-stops > :nth-child(2), .vg-list > :nth-child(2) { animation-delay: 40ms; }
-#journal-stops > :nth-child(3), .vg-list > :nth-child(3) { animation-delay: 80ms; }
-#journal-stops > :nth-child(4), .vg-list > :nth-child(4) { animation-delay: 120ms; }
-#journal-stops > :nth-child(5), .vg-list > :nth-child(5) { animation-delay: 160ms; }
-#journal-stops > :nth-child(6), .vg-list > :nth-child(6) { animation-delay: 200ms; }
+#journal-stops.is-entering > :nth-child(-n+6), .vg-list.is-entering > :nth-child(-n+6) { animation: rise var(--dur-slow) var(--ease-out) both; }
+#journal-stops.is-entering > :nth-child(2), .vg-list.is-entering > :nth-child(2) { animation-delay: 40ms; }
+#journal-stops.is-entering > :nth-child(3), .vg-list.is-entering > :nth-child(3) { animation-delay: 80ms; }
+#journal-stops.is-entering > :nth-child(4), .vg-list.is-entering > :nth-child(4) { animation-delay: 120ms; }
+#journal-stops.is-entering > :nth-child(5), .vg-list.is-entering > :nth-child(5) { animation-delay: 160ms; }
+#journal-stops.is-entering > :nth-child(6), .vg-list.is-entering > :nth-child(6) { animation-delay: 200ms; }
 
 /* Press feedback on the controls people tap most. */
 :where(.btn-primary, .btn-secondary, .btn-danger, .vg-log, .vsl-log, .vp-chip, .mode-switch a:not([aria-current]), .masthead__icon-btn):active { transform: scale(.96); }
