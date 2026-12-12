@@ -27,6 +27,8 @@ import {
 } from '../utils/vestSeason';
 import NetRankingsPage from './NetRankingsPage';
 import VestLeaderboard from './VestLeaderboard';
+import Loader from './Loader';
+import useTabIndicator from '../hooks/useTabIndicator';
 import VestInsights, { CoffeeTieIn, SeasonRibbon } from './VestInsights';
 import VestCompare from './VestExtras';
 import VestPlaques from './VestPlaques';
@@ -556,8 +558,10 @@ function NetDegradedBanner({ netStatus, seasonTitle: title }) {
 }
 
 function TabBar({ value, onChange }) {
+  const track = useTabIndicator(value);
   return (
-    <div className="vp-nav" role="tablist" aria-label="Vest tracker">
+    <div ref={track} className="vp-nav tab-track" role="tablist" aria-label="Vest tracker">
+      <span className="tab-ink" aria-hidden="true" />
       {TABS.map((tab) => (
         <button
           key={tab.value}
@@ -575,12 +579,7 @@ function TabBar({ value, onChange }) {
 }
 
 function LoadingPanel() {
-  return (
-    <div className="text-center py-12">
-      <span className="inline-block w-5 h-5 border-2 border-[color:var(--vt-red)] border-t-transparent rounded-full animate-spin mr-2 align-middle" />
-      <span className="vt-label">Loading</span>
-    </div>
-  );
+  return <Loader label="Loading…" />;
 }
 
 function NetStatusFooter({ netStatus, count }) {

@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { formatDate, formatLocationLabel, toSuperscript } from '../utils/vestTrackerMath';
 import { seasonTitle } from '../utils/vestSeason';
+import CountUp from './CountUp';
 import VestChip from './VestChip';
 
 /**
@@ -28,7 +29,7 @@ function VestHero({ season, seasonOptions, onSeason, record, splits, streak, fil
         <div className="vh-grid">
         <div>
         <div className="vh-record">
-          <p className="vh-num">{record.wins}<span>–</span>{record.losses}</p>
+          <p className="vh-num" aria-label={`${record.wins} wins, ${record.losses} losses`}><CountUp value={record.wins} /><span>–</span><CountUp value={record.losses} delay={120} /></p>
           <p className="vh-label">
             {filter ? <><VestChip name={filter} size="sm" /> {filter} record</> : total ? 'Season record' : 'No finals yet'}
             {pct != null ? ` · ${pct}%` : ''}

@@ -1,5 +1,9 @@
 # Roadmap
 
+## December 12, 2026 — One system for Coffee and Vests
+
+Shared masthead with a Coffee / Vests switch, Vests on the journal's paper tokens with a cardinal accent, shared count-up, tab underline, row entrance, press feedback, loader and footer. Checks: 86 frontend tests, 38 backend tests, the build, and syntax checks. Local browser review against read-only production data: both modes at desktop and iPhone SE widths, light and dark, the in-place switch, and the Closet tab. Not exercised: sign-in, toasts, the save celebration and the vest-log stamp in the new accent (the read-only preview blocks writes), and the cross-host switch between coffee.* and vests.* (it only exists in production). Still open: a link from a coffee visit to the vest worn at that game; retiring the unused `.vp-mast`, `.vp-foot`, `.footer-links` and `.journal-chrome` CSS.
+
 ## Implemented in the whole-site update
 
 - Vest games are added from ESPN finals by owner or contributor sessions through the narrow `POST /api/vest/games`, which handles adds, outfit logs and ESPN result sync. Finished-game edits and deletions stay owner-only.

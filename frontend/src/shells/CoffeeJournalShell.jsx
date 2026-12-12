@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import useTabIndicator from '../hooks/useTabIndicator';
 import AddVisitForm from '../components/AddVisitForm';
 import FormModal from '../components/FormModal';
+import Loader from '../components/Loader';
 import CoffeeJournalHero from '../components/CoffeeJournalHero';
 import ShopHistory from '../components/ShopHistory';
 import VisitFiltersToolbar from '../components/VisitFiltersToolbar';
@@ -34,6 +36,7 @@ export default function CoffeeJournalShell({
   contributor,
   onOwner,
   onBrand,
+  onSwitchMode,
   showFooter,
   route,
   navigate,
@@ -61,6 +64,7 @@ export default function CoffeeJournalShell({
   const showYearReview = Boolean(route.season);
   const setShowYearReview = (open) => open ? navigate({ season: reviewSeason }, { layer: true }) : closeLayer('season');
   const searchRef = useRef(null);
+  const tabTrack = useTabIndicator(`${route.view}:${loading}:${Boolean(error)}`);
   const VIEW_PREFS_KEY = 'vibes-and-grinds:view-preferences';
 
   const [viewPrefs, setViewPrefs] = useState(() => {
@@ -307,7 +311,6 @@ export default function CoffeeJournalShell({
       avgComposite={overall}
       onAddVisit={handleOpenNewVisit}
       showAddVisit={allowAdd && canAdd && !showForm && !editingVisit}
-      onBrand={onBrand}
     />
   );
 
@@ -318,16 +321,16 @@ export default function CoffeeJournalShell({
       darkMode={darkMode}
       toggleDarkMode={toggleDarkMode}
       showFooter={showFooter}
-      showBrand={false}
       owner={owner}
       contributor={contributor}
       onOwner={onOwner}
       onBrand={onBrand}
+      onSwitchMode={onSwitchMode}
     >
       {loading ? (
         <main id="journal-main" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-1 sm:pt-2 pb-8" aria-busy="true">
           {hero(0, '—', '—', '—', false)}
-          <div className="flex items-center justify-center py-16 text-ink-faint animate-pulse" role="status">Loading visits…</div>
+          <Loader label="Loading visits…" />
         </main>
       ) : error ? (
         <main id="journal-main" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-1 sm:pt-2 pb-8">
@@ -344,7 +347,8 @@ export default function CoffeeJournalShell({
           {hero(visits.length, avgVibe, avgCoffee, avgComposite, true)}
 
           <div className="journal-navigation flex items-center justify-between gap-5 mb-6 border-b border-rule">
-            <div className="flex items-end gap-7 sm:gap-9">
+            <div ref={tabTrack} className="tab-track flex items-end gap-7 sm:gap-9">
+              <span className="tab-ink" aria-hidden="true" />
               {[
                 { id: 'visits', label: 'Journal' },
                 { id: 'map', label: 'Map' },
@@ -369,11 +373,11 @@ export default function CoffeeJournalShell({
           </div>
 
           {route.shop ? <ShopHistory shopId={route.shop} visits={visits} onBack={() => closeLayer('shop')} onVisitClick={setViewingVisit} onEdit={owner ? handleEditVisit : undefined} onDelete={owner ? handleDeleteVisit : undefined} onLogReturnVisit={canAdd ? handleLogReturnVisit : undefined} /> : viewTab === 'insights' ? (
-            <Suspense fallback={<div className="flex items-center justify-center py-20 text-ink-faint animate-pulse">Loading insights...</div>}>
+            <Suspense fallback={<Loader label="Loading insights…" />}>
               <InsightsPanel visits={visits} onVisitClick={setViewingVisit} onShopClick={openShop} />
             </Suspense>
           ) : viewTab === 'map' ? (
-            <Suspense fallback={<div className="flex items-center justify-center py-20 text-ink-faint animate-pulse">Loading map...</div>}>
+            <Suspense fallback={<Loader label="Loading the map…" />}>
               <MapExplorer visits={visits} onVisitClick={setViewingVisit} onShopClick={openShop} onRepair={owner ? handleEditVisit : undefined} />
             </Suspense>
           ) : (

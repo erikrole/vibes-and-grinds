@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { APP_MODES } from '../constants/appModes';
+import Loader from '../components/Loader';
 import AppChrome from './AppChrome';
 
 const VestTrackerDashboard = lazy(() => import('../components/VestTrackerDashboard'));
@@ -13,6 +14,7 @@ export default function VestShell({
   contributor,
   onOwner,
   onBrand,
+  onSwitchMode,
   showFooter,
   showToast,
 }) {
@@ -26,9 +28,10 @@ export default function VestShell({
       contributor={contributor}
       onOwner={onOwner}
       onBrand={onBrand}
+      onSwitchMode={onSwitchMode}
       showFooter={showFooter}
     >
-      <Suspense fallback={<div className="flex items-center justify-center py-20 text-ink-faint animate-pulse">Loading...</div>}>
+      <Suspense fallback={<Loader label="Loading the vests…" />}>
         <VestTrackerDashboard showToast={showToast} canEdit={owner} canAdd={owner || contributor} onSignIn={onOwner} />
       </Suspense>
     </AppChrome>

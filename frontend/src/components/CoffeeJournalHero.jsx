@@ -1,7 +1,9 @@
 /**
  * Coffee journal first viewport: brand, visit count, and averages together.
- * The wordmark lives here so loading and error states still show the journal.
+ * The wordmark lives in the shared masthead; this is the journal's own heading.
  */
+import CountUp from './CountUp';
+
 export default function CoffeeJournalHero({
   visitCount,
   avgVibe,
@@ -9,19 +11,14 @@ export default function CoffeeJournalHero({
   avgComposite,
   onAddVisit,
   showAddVisit = false,
-  onBrand,
 }) {
   return (
     <section className="journal-hero" aria-labelledby="journal-brand">
       <div className="journal-hero__brand-row">
         <div className="journal-hero__brand">
-          <a className="journal-brand" href="/" onClick={(event) => { event.preventDefault(); onBrand?.(); }}>
-            <h1 id="journal-brand" className="journal-hero__title">
-              vibes & grinds
-            </h1>
-          </a>
+          <h2 id="journal-brand" className="journal-hero__title">Coffee journal</h2>
           <p className="journal-hero__lede">
-            Road-trip coffee journal — Madison home stops and away days.
+            AJ’s stops around Madison and on the road with the Badgers.
           </p>
         </div>
         {showAddVisit && onAddVisit && (
@@ -36,7 +33,7 @@ export default function CoffeeJournalHero({
 
       <div className="journal-hero__summary" aria-label="Journal summary">
         <div className="journal-hero__count">
-          <p className="hero-numeral journal-hero__numeral">{visitCount}</p>
+          <p className="hero-numeral journal-hero__numeral"><CountUp value={visitCount} /></p>
           <p className="journal-hero__count-label">
             {visitCount === 1 ? 'stop logged' : 'stops logged'}
           </p>
@@ -60,12 +57,7 @@ function EditorialStat({ label, value, suffix, index = 0 }) {
     <div className="journal-hero__stat">
       <p className="eyebrow truncate">{label}</p>
       <div className="journal-hero__stat-value">
-        <span
-          className="journal-hero__stat-num animate-stat-pop"
-          style={{ animationDelay: `${index * 80}ms` }}
-        >
-          {value}
-        </span>
+        <span className="journal-hero__stat-num"><CountUp value={value} delay={120 + index * 90} /></span>
         {suffix && <span className="journal-hero__stat-suffix">{suffix}</span>}
       </div>
     </div>

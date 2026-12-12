@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import ErrorBoundary from './components/ErrorBoundary';
 import FormModal from './components/FormModal';
 import KeyboardShortcutsModal from './components/KeyboardShortcutsModal';
@@ -52,6 +53,28 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [showOwner, showShortcuts, blockingUi, toggleDarkMode]);
 
+  // The mode sits on <html> so toasts, dialogs and the page ground all take its accent.
+  useLayoutEffect(() => {
+    const vest = appMode === APP_MODES.VEST;
+    document.documentElement.dataset.mode = vest ? 'vest' : 'coffee';
+    document.title = vest ? 'Vest Tracker · Vibes & Grinds' : 'Vibes & Grinds · Coffee journal';
+  }, [appMode]);
+
+  useEffect(() => {
+    const canvas = getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim();
+    if (canvas) document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', canvas));
+  }, [darkMode, appMode]);
+
+  const switchMode = (target) => {
+    const go = () => {
+      navigate({ app: target === APP_MODES.VEST ? 'vest' : 'vibes', view: 'visits', visit: null, shop: null, season: null });
+      window.scrollTo(0, 0);
+    };
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (document.startViewTransition && !reduced) document.startViewTransition(() => flushSync(go));
+    else go();
+  };
+
   const chrome = {
     isVestDomain,
     darkMode,
@@ -59,6 +82,7 @@ export default function App() {
     owner,
     contributor,
     onOwner: () => setShowOwner(true),
+    onSwitchMode: isVestDomain ? undefined : switchMode,
     onBrand: () => navigate({ view: 'visits', visit: null, shop: null, season: null }),
     showFooter: !journal.loading && !journal.error,
     showToast: toastBag.show,

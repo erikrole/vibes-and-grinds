@@ -1,3 +1,4 @@
+import { APP_MODES, productSwitchHref } from '../constants/appModes';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import useFocusTrap from '../hooks/useFocusTrap';
 import { formatDate, formatLocationLabel, toSuperscript } from '../utils/vestTrackerMath';
@@ -8,6 +9,12 @@ import { Record } from './VestInsights';
 import VestChip from './VestChip';
 
 const isDone = (game) => game.result === 'W' || game.result === 'L';
+
+/** Link from a game to that day's stop in the coffee journal (sibling host in production). */
+const coffeeVisitHref = (id) => {
+  const base = productSwitchHref(APP_MODES.VIBES);
+  return `${base}${base.includes('?') ? '&' : '?'}visit=${encodeURIComponent(id)}`;
+};
 
 export default function VestDetailModal({ game, outfit, seasonGames, allGames, scores, coffeeByDate, seasonLabel, onClose, onEditGame, onFilterOutfit, onCompare }) {
   const panelRef = useRef(null);
@@ -79,7 +86,9 @@ function GameDetail({ game, score, coffee, onEdit }) {
         {score?.broadcast && <Fact label="TV" value={score.broadcast} />}
         {score?.attendance ? <Fact label="Attendance" value={Number(score.attendance).toLocaleString()} /> : null}
         {game.quadrant ? <Fact label="NET quadrant" value={`Q${game.quadrant}`} /> : null}
-        {coffee.length > 0 && <Fact label="Coffee that day" value={coffee.map((stop) => stop.shop).join(' · ')} />}
+        {coffee.length > 0 && <Fact label="Coffee that day" value={coffee.map((stop, index) => (
+          <span key={stop.id ?? stop.shop}>{index > 0 ? ' · ' : ''}{stop.id != null ? <a className="vd-coffee-link" href={coffeeVisitHref(stop.id)}>{stop.shop}</a> : stop.shop}</span>
+        ))} />}
       </dl>
       {onEdit && (
         <div className="vd-actions"><button type="button" onClick={onEdit} className="vt-btn-ghost text-sm">Edit game</button></div>

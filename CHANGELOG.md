@@ -1,5 +1,18 @@
 # Change notes
 
+## 2026-12-12 — One system for Coffee and Vests
+
+Coffee and Vests now read as two sections of one app instead of two separate sites.
+
+- **Shared masthead.** Both modes have the same header: the vibes & grinds wordmark, a Coffee / Vests switch, and the light/dark button. The switch replaces the footer as the main way between the two; the footer link stays. On coffee.erikrole.com and vests.erikrole.com the switch loads the other site and the thumb slides in from the side you came from. On previews and localhost it changes in place, with the header holding still while the page changes under it.
+- **One ground, two inks.** Vests now sits on the journal's paper, cards, borders and text colors in light and dark. Only the accent changes: burnt orange for Coffee, cardinal for Vests. The red record band, the scoreboard numerals and the condensed headings are unchanged. Vest body text and controls use Inter, and Vest cards share the journal's rounded corners.
+- **Shared motion.** Hero numbers count up on arrival (stops and averages, wins and losses). Both tab strips have one underline that slides between tabs. The first rows of the journal and the games list rise in. Buttons press in when tapped. The light/dark icon spins in, and the cup in the switch steams. All of it is off with reduced motion.
+- **Shared pieces.** One footer, one loading mark (a steaming cup), and sign-in, toasts and dialogs that take the mode's accent. The page title and browser bar color follow the mode.
+- **Coffee hero.** The large heading is now "Coffee journal", since the wordmark moved to the masthead.
+- **Game to coffee.** In a game's popup, "Coffee that day" links to that stop in the journal.
+
+Not changed: data, API, sign-in and who can write.
+
 ## 2026-11-30 — Redrawn vest icons
 
 The garment icons are redrawn as one consistent set, each with its own outline: a button vest with a V-neck and armholes, a zip vest with a stand collar, a quilted puffer, a crew-neck pullover with ribbed trim, a collared polo, and a suit jacket with notched lapels. Each keeps its color from the name, adds a soft highlight, and drops fine detail at small sizes. Dark garments get a lighter rim so they show in dark mode. Garments whose names mention Bucky, Badgers or a W get a plain cream dot on the chest. No team logo is drawn or imitated.

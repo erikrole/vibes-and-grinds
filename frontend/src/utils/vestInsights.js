@@ -151,6 +151,7 @@ export function buildCoffeeBrief(visits, games, scores) {
     if (!date || !shop) continue;
     if (!byDate.has(date)) byDate.set(date, []);
     byDate.get(date).push({
+      id: visit.id,
       shop,
       order: (visit.coffee_order || '').trim(),
       city: visit.city || '',

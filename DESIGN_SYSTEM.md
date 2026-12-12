@@ -4,7 +4,17 @@ Source of truth is `frontend/src/index.css` (tokens at the top) and `frontend/ta
 
 ## Principles
 
-Warm paper and espresso palette, Fraunces for identity and big numerals, Inter for controls, sentence-case copy, compact rows, restrained motion that always has a reduced-motion path. The Vest tracker keeps its own `--vt-*` palette and Barlow type.
+Warm paper and espresso palette, Fraunces for identity and big numerals, Inter for controls, sentence-case copy, compact rows, restrained motion that always has a reduced-motion path. Coffee and Vests are one system: the same masthead, paper ground, text and border tokens, radii, footer, loader and motion. The mode is set on `<html data-mode="coffee|vest">` and only swaps the accent group (`--accent`, `--accent-soft`, `--accent-text`, `--accent-fill`, `--on-accent`, `--focus`): burnt orange for Coffee, cardinal for Vests. Vests keeps its red record band, Anton numerals and Barlow Condensed headings as its display voice; body text and controls are Inter in both. The `--vp-*`/`--vt-*` names remain as aliases of the shared tokens, plus the fixed Vest reds and win/loss colors.
+
+## Shared components and motion
+
+- **Masthead:** `AppChrome` renders `.masthead` for both modes: wordmark, `ModeSwitch`, theme button, optional actions. Don't add a per-mode header.
+- **Tabs:** put `.tab-track` on the strip, add a `.tab-ink` child, and call `useTabIndicator(activeKey)`. One underline slides between tabs; set `--ink-h` for thickness.
+- **Numbers:** wrap hero numerals in `CountUp`. It counts once on arrival and renders non-numbers as given.
+- **Entrance:** `rise` keyframe; the hero and the first six rows of a list. Don't add it to every section.
+- **Press:** primary, secondary and log buttons scale to .96 on `:active`.
+- **Loading:** `Loader` with a label. No bare "Loading..." text or spinners.
+- **Mode switch in place:** `App.switchMode` uses the View Transitions API where available; the masthead and the switch thumb have their own transition names.
 
 ## Tokens
 
@@ -42,7 +52,7 @@ Remaining, in rough priority order:
 4. Radius: 26 distinct values (`2px`–`12px`, `50%`); map to `--radius-xs/sm/md`.
 5. Mixed styling: components mix Tailwind utilities and BEM-ish classes for the same patterns (card, chip, button). Extract `.surface-card`, `.chip` and one button set (`btn-primary/secondary/ghost`) and use them in the fun-stats, awards and modal code.
 6. 17 `!important` uses, mostly Tailwind overrides.
-7. Vest and journal share a shell but not a spacing/type scale; align when the Vest page is next reworked.
+7. Done 2026-12-12: Vest and journal share ground tokens, page gutter, masthead and motion. Remaining: Vest's own small radii and font sizes, and the dead `.vp-mast`/`.vp-foot`/`.footer-links`/`.journal-chrome` rules.
 
 ## Components and naming (sweep)
 
