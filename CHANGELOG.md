@@ -21,6 +21,18 @@ Follow-up the same day:
 - **Toasts** appear below the masthead so they no longer cover the light/dark button.
 - **Cleanup.** Removed 26 unused header and footer CSS rules and four stale root files (`INSTRUCTIONS`, `PLAN.md`, `PLAN.basketball-calendar-sync.md`, `VEST_TRACKER_IDEAS.md`). Updated backend dependencies with `npm audit fix`.
 
+Later the same day, the work that had been sitting on the old default branch landed on `main`:
+
+- **Recent orders.** The add-visit form shows AJ's last four orders as chips under the Order field. Tapping one fills it in.
+- **Sign-in.** The access key field has a Show / Hide button and no longer autocorrects.
+- **Add-visit on a phone.** A long game suggestion no longer pushes the form off the right edge, and the date field shrinks to fit.
+- **Lighter first load.** The Vest screen, sign-in panel, shortcuts list and photo tools load when opened, and the map library sits in its own file. Switching to Vests fetches the screen first, so the change lands on the page and not on a loader.
+- **Tests.** 92 new unit tests for the journal and Vest math run with the existing suites, and the backend gained handler and edge-case tests.
+- **Removed.** Unused badge panel, shop card and helper code, and the unused chart library.
+- **License.** The MIT license file is now on `main`.
+
+Not changed: data, API routes, sign-in and who can write.
+
 ## 2026-11-30 — Redrawn vest icons
 
 The garment icons are redrawn as one consistent set, each with its own outline: a button vest with a V-neck and armholes, a zip vest with a stand collar, a quilted puffer, a crew-neck pullover with ribbed trim, a collared polo, and a suit jacket with notched lapels. Each keeps its color from the name, adds a soft highlight, and drops fine detail at small sizes. Dark garments get a lighter rim so they show in dark mode. Garments whose names mention Bucky, Badgers or a W get a plain cream dot on the chest. No team logo is drawn or imitated.

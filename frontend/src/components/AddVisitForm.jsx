@@ -183,7 +183,7 @@ export default function AddVisitForm({ onSubmit, initialData = null, visits = []
       Object.assign(updates, detectedScopeUpdates({ city: value }));
     }
 
-    setFormData({ ...formData, ...updates });
+    setFormData((prev) => ({ ...prev, ...updates }));
     if (errors[name]) setErrors({ ...errors, [name]: '' });
   };
 

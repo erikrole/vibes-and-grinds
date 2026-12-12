@@ -76,7 +76,7 @@ npm --prefix backend test
 npm --prefix frontend run build
 ```
 
-The tests cover place identity, cancellation, ambiguous results, geographic search scope, links, coordinate validation, public config, and sorting. Backend tests cover owner sessions, origin checks, throttling, shop matching, deletion/restoration, conflicting Vest updates, and score loading without owner-record changes. The GitHub workflow also checks backend, shared modules, and all Pages functions. Browser review should cover saved-shop selection, draft retention on save failure, discard confirmation, mobile layouts, maps, and light/dark themes. Mocked SDK tests do not establish live Apple authentication or rendering.
+`frontend test` runs the Node suite in `frontend/tests/` and then Vitest over `frontend/src/**/*.test.js`. The tests cover place identity, cancellation, ambiguous results, geographic search scope, links, coordinate validation, public config, and sorting. Backend tests cover owner sessions, origin checks, throttling, shop matching, deletion/restoration, conflicting Vest updates, and score loading without owner-record changes. The GitHub workflow also checks backend, shared modules, and all Pages functions. Browser review should cover saved-shop selection, draft retention on save failure, discard confirmation, mobile layouts, maps, and light/dark themes. Mocked SDK tests do not establish live Apple authentication or rendering.
 
 ## API and data
 

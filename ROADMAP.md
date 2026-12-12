@@ -53,7 +53,8 @@ The release URLs, record counts and live checks below are dated evidence, not a 
 
 ## Follow-up maintenance
 
-- `claude/coffee-shop-tracker-iIWcb` (the former GitHub default) still holds PRs #91–#103 and the MIT license, which never reached `main`. PR #106 is the open reconcile; decide whether to land or close it, then retire that branch. Open PRs #94, #102, #107 and #108 also need a decision.
+- PRs #91–#103 and the MIT license from the former default branch reached `main` on 2026-12-12 through #106, with #94, #107 and #108. Where both lines changed the same code, `main`'s design and session-guarded Places routes were kept. Not ported from the tracker line: its Vest dashboard edits (NET cache retry, arrow-key tab navigation). #102 was closed as superseded by #108.
+- `CLAUDE.md` now points at the `verify` skill from #107. Its driver uses headless Chrome and its quoted test counts are from November; update or drop it before relying on it.
 - On 2026-12-12, 20 stale remote branches were deleted after a verified bundle backup at `~/Code Support/backups/recovery/vibes-and-grinds-branches-2026-12-12/`.
 
 - Review existing dependency audit findings separately.
