@@ -53,5 +53,8 @@ The release URLs, record counts and live checks below are dated evidence, not a 
 
 ## Follow-up maintenance
 
+- `claude/coffee-shop-tracker-iIWcb` (the former GitHub default) still holds PRs #91–#103 and the MIT license, which never reached `main`. PR #106 is the open reconcile; decide whether to land or close it, then retire that branch. Open PRs #94, #102, #107 and #108 also need a decision.
+- On 2026-12-12, 20 stale remote branches were deleted after a verified bundle backup at `~/Code Support/backups/recovery/vibes-and-grinds-branches-2026-12-12/`.
+
 - Review existing dependency audit findings separately.
 - `main` is the integration and Pages production branch, verified 2026-11-01. Inspect the setting and exact deployment source before publishing. Branch or binding changes require explicit infrastructure approval; every release must preserve the server-enforced owner-session gate.

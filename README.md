@@ -98,7 +98,7 @@ Older immutable Pages deployments must be retired or access-restricted before ow
 
 ## Release branches
 
-`main` is the integration and Cloudflare Pages production branch, verified November 1, 2026. Check the current Pages setting and exact deployment source before publishing. Branch-setting changes require approval; do not assume changing GitHub's default also changes Pages.
+`main` is the integration and Cloudflare Pages production branch, verified November 1, 2026. GitHub's default branch has also been `main` since December 12, 2026. Check the current Pages setting and exact deployment source before publishing. Branch-setting changes require approval; do not assume changing GitHub's default also changes Pages.
 
 See [ROADMAP.md](ROADMAP.md) for remaining work and dated verification, and [CHANGELOG.md](CHANGELOG.md) for change notes.
 
