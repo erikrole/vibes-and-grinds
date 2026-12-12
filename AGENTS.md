@@ -1,6 +1,6 @@
 # Vibes & Grinds handoff
 
-Follow `/Users/role/Code/AGENTS.md` and the RoleDev handoff contract. Work main-first; preserve unrelated changes. Read README and ROADMAP before changing behavior.
+Read README and ROADMAP before changing behavior. Preserve unrelated work, keep handoff files current, and report checks, commit and deployment status. Apply the parent workspace guide and its handoff contract when available. Never commit private data, credentials or generated exports.
 
 ## Boundaries
 
