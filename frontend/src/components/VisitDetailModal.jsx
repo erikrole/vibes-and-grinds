@@ -1,3 +1,4 @@
+import GameDayVest from './GameDayVest';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PhotoCropper from './PhotoCropper';
 import VisitPhoto from './VisitPhoto';
@@ -314,6 +315,7 @@ export default function VisitDetailModal({ visit, visits, onClose, onNavigate, o
                   {[visit.city, eventContext, weather && `${weather.icon} ${formatWeatherSummary(weather)}`].filter(Boolean).join(' · ')}
                 </p>
               )}
+              <GameDayVest date={visit.date} />
             </header>
 
             <div className="detail-score-grid">

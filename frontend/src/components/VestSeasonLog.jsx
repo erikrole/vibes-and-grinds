@@ -84,7 +84,7 @@ function GameRow({ row, canLog, onPick, onView, onSignIn, coffee }) {
           {where} {row.ranking ? <span className="vp-rank">{toSuperscript(row.ranking)}</span> : null}{row.opponent}
           {row.location === 'N' ? <span className="vsl-tag">Neutral</span> : null}
         </strong>
-        {coffee?.length ? <span className="vsl-coffee" title={coffee.map((stop) => stop.shop).join(', ')}>☕ {coffee[0].shop}{coffee.length > 1 ? ` +${coffee.length - 1}` : ''}</span> : null}
+        {coffee?.length ? <span className="vsl-coffee" title={coffee.map((stop) => stop.shop).join(', ')}><svg className="vsl-cup" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V9Z" /><path d="M17 10.5h1.2a2.3 2.3 0 0 1 0 4.6H17" /></svg>{coffee[0].shop}{coffee.length > 1 ? ` +${coffee.length - 1}` : ''}</span> : null}
       </span>
       <span className="vg-final">
         <span className={`vh-pill ${won ? 'is-w' : 'is-l'}`}>{row.result}</span>

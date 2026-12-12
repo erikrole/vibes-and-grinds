@@ -95,10 +95,21 @@ test('production hosts hop and local hosts flip in-app mode', () => {
       protocol: 'https:',
       port: '',
       pathname: '/',
-      search: '?app=vest',
+      search: '',
       hash: '',
     }),
-    'https://vests.erikrole.com/'
+    '/?app=vest'
+  );
+  assert.equal(
+    productSwitchHref(APP_MODES.VIBES, {
+      hostname: 'vests.erikrole.com',
+      protocol: 'https:',
+      port: '',
+      pathname: '/',
+      search: '',
+      hash: '',
+    }),
+    'https://coffee.erikrole.com/'
   );
   assert.equal(
     productSwitchHref(APP_MODES.VEST, {

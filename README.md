@@ -8,7 +8,7 @@ AJ Harrison’s coffee journal for road trips and stops around Madison. Live at 
 - Searches saved shops and fills their location for return visits.
 - Supports Apple Maps search and maps when a public domain-restricted token is configured. Existing Google Places search and OpenStreetMap tiles remain available when it is absent. All entry links open Apple Maps.
 - Filters and sorts the journal, shows mapped stops, and summarizes ratings and road seasons.
-- Shares one masthead with the Vest Tracker: a Coffee / Vests switch in the header (and a footer link) moves between the journal and the saved games, closet, stats and NET rankings.
+- Shares one masthead with the Vest Tracker: a Coffee / Vests switch in the header (and a footer link) moves between the journal and the saved games, closet, stats and NET rankings. On coffee.erikrole.com the switch stays on the page (`?app=vest`); vests.erikrole.com opens Vests directly.
 - Publishes entry, shop-history, comparison, and season links with browser Back support.
 - Keeps editing behind owner sign-in. Visits have recoverable deletion and a private export; Vest game changes retain recovery snapshots.
 

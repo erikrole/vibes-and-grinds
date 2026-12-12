@@ -53,7 +53,8 @@ export default function ModeSwitch({ mode, onSwitch }) {
               if (current) { event.preventDefault(); return; }
               if (!href.startsWith('/') || !onSwitch || event.metaKey || event.ctrlKey || event.shiftKey) return;
               event.preventDefault();
-              cameFrom = mode;
+              // With view transitions the browser slides the thumb itself.
+              cameFrom = document.startViewTransition ? null : mode;
               onSwitch(target);
             }}
           >

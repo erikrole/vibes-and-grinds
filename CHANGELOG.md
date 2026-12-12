@@ -13,6 +13,14 @@ Coffee and Vests now read as two sections of one app instead of two separate sit
 
 Not changed: data, API, sign-in and who can write.
 
+Follow-up the same day:
+
+- **Switching stays in place on coffee.erikrole.com.** The Vests side of the switch now opens `coffee.erikrole.com/?app=vest` without a page load, so the header holds still and the page changes under it. vests.erikrole.com still opens Vests directly, and its Coffee link goes to coffee.erikrole.com.
+- **Coffee to vest.** A visit made on the day of a logged game shows the vest AJ wore and the result, linking to Vests.
+- **Drawn icons.** The browser tab icon and the coffee mark in the games list are drawn cups instead of the ☕ emoji.
+- **Toasts** appear below the masthead so they no longer cover the light/dark button.
+- **Cleanup.** Removed 26 unused header and footer CSS rules and four stale root files (`INSTRUCTIONS`, `PLAN.md`, `PLAN.basketball-calendar-sync.md`, `VEST_TRACKER_IDEAS.md`). Updated backend dependencies with `npm audit fix`.
+
 ## 2026-11-30 — Redrawn vest icons
 
 The garment icons are redrawn as one consistent set, each with its own outline: a button vest with a V-neck and armholes, a zip vest with a stand collar, a quilted puffer, a crew-neck pullover with ribbed trim, a collared polo, and a suit jacket with notched lapels. Each keeps its color from the name, adds a soft highlight, and drops fine detail at small sizes. Dark garments get a lighter rim so they show in dark mode. Garments whose names mention Bucky, Badgers or a W get a plain cream dot on the chest. No team logo is drawn or imitated.

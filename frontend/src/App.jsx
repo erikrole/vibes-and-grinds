@@ -111,7 +111,7 @@ export default function App() {
 
       {toastBag.toast && (
         <div
-          className={`fixed top-4 right-4 z-[1004] ${toastBag.exiting ? 'animate-toast-out' : 'animate-toast-in'}`}
+          className={`app-toast fixed right-4 z-[1004] ${toastBag.exiting ? 'animate-toast-out' : 'animate-toast-in'}`}
           onClick={() => {
             if (toastBag.toast.onUndo) {
               toastBag.toast.onUndo();

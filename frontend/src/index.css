@@ -883,34 +883,12 @@ a:focus-visible,
 }
 
 /* Vest mode pages adopt the scoreboard ground end-to-end. */
-.vest-tracker-page {
-  background-color: var(--vt-bg) !important;
-  color: var(--vt-ink);
-}
-.vest-tracker-header {
-  background-color: var(--vt-bg) !important;
-  border-bottom: 1px solid var(--vt-rule);
-  position: relative;
-}
-.vest-tracker-header::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 2px;
-  background: var(--vt-red);
-}
-.vest-tracker-header h1,
-.vest-tracker-header button {
-  color: var(--vt-ink);
-}
-.vest-tracker-header .coffee-shop-name {
-  color: var(--vt-ink);
-  font-family: 'Barlow Condensed', sans-serif;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.vest-tracker-header svg { color: #8a8a92; }
+
+
+
+
+
+
 
 /* ──────────────────────────────────────────────────────────────────────────
  * VEST TRACKER — game-day program
@@ -1285,9 +1263,9 @@ a:focus-visible,
 .repeat-context { border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--surface-muted); }
 
 /* Journal refinement: compact context, readable histories, factual seasons. */
-.journal-brand { min-width: 0; color: var(--text-primary); text-decoration: none; }
-.journal-brand h1 { font: 600 clamp(1.3rem, 3vw, 2rem)/1.2 Fraunces, Georgia, serif; }
-.vest-tracker-page .journal-brand { color: var(--text-primary); }
+
+
+
 .coffee-journal-page .journal-summary { gap: 1.5rem; padding: 1rem 0; margin-bottom: .5rem; }
 .journal-intro h2 { font-size: 1.85rem; }
 .journal-average-values { margin-top: .4rem; }
@@ -1297,9 +1275,9 @@ a:focus-visible,
 .log-toolbar .search-glow { margin-bottom: .85rem; }
 .log-toolbar h2 { font-size: 1.55rem; }
 .log-toolbar h2 + p { margin-top: .25rem; }
-.footer-links { display: flex; gap: 1.5rem; justify-content: center; margin-top: 1rem; font-size: var(--text-sm); color: var(--text-secondary); }
-.footer-links a, .footer-links button { padding: .65rem .25rem; }
-.footer-links a:hover, .footer-links button:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+
+
 .owner-panel { color: var(--text-primary); }
 .trash-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--border-subtle); }
 .copy-link-control { display: inline-flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
@@ -1609,9 +1587,7 @@ button.insight-highlight:hover { background: var(--surface-muted); }
 
 
 /* P1 first viewport — brand + summary as one coffee composition */
-.journal-chrome {
-  border-bottom: 1px solid color-mix(in srgb, var(--border-subtle) 70%, transparent);
-}
+
 
 .journal-hero {
   display: grid;
@@ -1838,13 +1814,7 @@ button.insight-highlight:hover { background: var(--surface-muted); }
 }
 
 
-.journal-hero .journal-brand h1 {
-  font-family: var(--font-display);
-  font-size: clamp(2.4rem, 7vw, 3.75rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 0.95;
-}
+
 
 .outfit-rate { width: auto; }
 .outfit-rate-track {
@@ -1895,29 +1865,11 @@ button.insight-highlight:hover { background: var(--surface-muted); }
   margin-inline: auto;
   padding-inline: var(--page-gutter);
 }
-.vp-mast {
-  background: var(--vp-red);
-  color: var(--on-solid);
-}
-.dark .vp-mast { background: #9a0410; }
-.vp-mast-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.85rem 0 1.15rem;
-}
-.vp-brand { color: var(--on-solid); text-decoration: none; min-width: 0; }
-.vp-brand h1 {
-  margin: 0.1rem 0 0;
-  color: var(--on-solid);
-  font-family: Anton, Impact, sans-serif;
-  font-size: clamp(2.15rem, 6vw, 2.75rem);
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  line-height: 0.9;
-  text-transform: uppercase;
-}
+
+
+
+
+
 .vp-kicker {
   margin: 0;
   font-family: var(--font-ui);
@@ -1927,15 +1879,11 @@ button.insight-highlight:hover { background: var(--surface-muted); }
   line-height: 1.2;
   text-transform: uppercase;
 }
-.vp-mast .vp-kicker { color: var(--on-solid); }
+
 .vp-kicker-ink { color: var(--vp-mute); }
-.vp-mast-actions { display: flex; align-items: center; gap: 0.35rem; }
-.vp-icon-btn {
-  color: var(--on-solid);
-  padding: 0.55rem;
-  border-radius: 2px;
-}
-.vp-icon-btn:hover { background: rgb(255 255 255 / 0.16); }
+
+
+
 .vp-display {
   font-family: 'Barlow Condensed', Barlow, sans-serif;
   font-weight: 700;
@@ -2233,29 +2181,9 @@ button.insight-highlight:hover { background: var(--surface-muted); }
   padding: 1rem;
 }
 .vp-net-kicker { margin-top: 1rem; }
-.vp-foot {
-  margin-top: 3rem;
-  padding: 1.4rem 0 2rem;
-  border-top: 1px solid var(--vp-line);
-  color: var(--vp-mute);
-  text-align: center;
-  font-size: var(--text-md);
-}
-.vp-foot-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.35rem 1.25rem;
-  margin-top: 0.65rem;
-}
-.vp-foot-links a,
-.vp-foot-links button {
-  color: var(--vp-red);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
+
+
+
 .vest-program .skip-link { background: #fff; color: #161616; }
 .vest-program :focus-visible { outline-color: var(--vp-red); }
 .vest-tracker .vt-display,
@@ -3232,3 +3160,12 @@ input, textarea { caret-color: var(--accent); }
 .site-foot__links a, .site-foot__links button { padding: .65rem .25rem; color: var(--accent-text); font-weight: 600; }
 .site-foot__links a:hover, .site-foot__links button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .vd-coffee-link { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.gameday-vest { display: inline-flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--surface-muted); color: var(--text-primary); text-decoration: none; transition: border-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); }
+.gameday-vest:hover { border-color: var(--border-strong); }
+.gameday-vest:active { transform: scale(.98); }
+.gameday-vest span { display: grid; }
+.gameday-vest strong { font-size: var(--text-base); font-weight: 600; }
+.gameday-vest small { color: var(--text-secondary); font-size: var(--text-xs); }
+.vsl-cup { display: inline-block; width: .95em; height: .95em; margin-right: .3rem; vertical-align: -.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Toasts sit under the masthead so they never cover its controls. */
+.app-toast { top: calc(4.75rem + env(safe-area-inset-top, 0px)); }

@@ -52,7 +52,7 @@ Remaining, in rough priority order:
 4. Radius: 26 distinct values (`2px`–`12px`, `50%`); map to `--radius-xs/sm/md`.
 5. Mixed styling: components mix Tailwind utilities and BEM-ish classes for the same patterns (card, chip, button). Extract `.surface-card`, `.chip` and one button set (`btn-primary/secondary/ghost`) and use them in the fun-stats, awards and modal code.
 6. 17 `!important` uses, mostly Tailwind overrides.
-7. Done 2026-12-12: Vest and journal share ground tokens, page gutter, masthead and motion. Remaining: Vest's own small radii and font sizes, and the dead `.vp-mast`/`.vp-foot`/`.footer-links`/`.journal-chrome` rules.
+7. Done 2026-12-12: Vest and journal share ground tokens, page gutter, masthead and motion. Remaining: Vest's own small radii and font sizes.
 
 ## Components and naming (sweep)
 

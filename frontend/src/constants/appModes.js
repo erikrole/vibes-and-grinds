@@ -91,17 +91,20 @@ export function enterAppMode(targetMode, { setAppMode, location = window.locatio
 }
 
 /**
- * Footer href. Production coffee.* and vests.* hosts hop to the sibling.
- * Previews and localhost keep the ?app=vest query so they stay on this deployment.
+ * Href for the Coffee / Vests switch. Everywhere except a vests.* host the
+ * switch stays on this origin (?app=vest) so the page can change in place.
+ * A vests.* host is locked to Vest, so its Coffee link hops to coffee.*.
  */
 export function productSwitchHref(targetMode, location = window.location) {
   const host = location.hostname || '';
-  const sibling = getSiblingProductUrl(targetMode, location);
-  if (sibling && (host.startsWith('coffee.') || host.startsWith('vests.'))) {
-    const url = new URL(sibling);
-    url.searchParams.delete('app');
-    url.hash = '';
-    return `${url.origin}${url.pathname}${url.search}`;
+  if (host.startsWith('vests.')) {
+    const sibling = getSiblingProductUrl(targetMode, location);
+    if (sibling) {
+      const url = new URL(sibling);
+      url.searchParams.delete('app');
+      url.hash = '';
+      return `${url.origin}${url.pathname}${url.search}`;
+    }
   }
   return targetMode === APP_MODES.VEST ? '/?app=vest' : '/';
 }
